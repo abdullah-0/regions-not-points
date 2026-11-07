@@ -1,0 +1,6 @@
+recording,time_s,frame,car_pixels_percent,no_gate_corners,no_gate_on_cars,their_gate_corners,their_gate_on_cars,ours_corners,ours_on_cars,ours_window_corners,ours_window_on_cars,labels_corners,labels_on_cars,their_gate_car_hidden_percent,their_gate_still_hidden_percent,ours_car_hidden_percent,ours_still_hidden_percent,ours_window_car_hidden_percent,ours_window_still_hidden_percent
+kitti_drive_0047,3.01,29,9.2,1821,1064,1844,653,1784,747,1744,315,1804,0,38.1,0.2,55.1,1.6,81.0,3.3
+kitti_drive_0047,7.98,77,15.0,1858,1295,1792,732,1740,697,1623,286,1705,0,36.9,0.0,64.5,3.1,74.6,4.7
+kitti_drive_0047,21.97,212,6.0,1917,624,1933,178,1936,203,1902,86,1966,0,41.4,1.0,55.4,1.5,71.2,7.8
+kitti_drive_0047,47.99,463,17.5,1857,1412,1897,1067,1857,712,1818,550,1832,0,32.0,0.4,56.5,1.0,64.5,5.3
+kitti_drive_0047,81.97,791,0.2,1599,113,1658,0,1568,0,1619,0,1576,0,100.0,0.7,100.0,2.9,100.0,3.4

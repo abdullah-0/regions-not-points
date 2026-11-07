@@ -1,0 +1,11 @@
+stretch,surfaces,pairs,count,agree: median cm,agree: within 2 cm,agree: from a car,decisive: median cm,decisive: within 2 cm,decisive: from a car
+crowded,pieces,all pairs,319,8.43,34%,46%,8.34,36%,43%
+crowded,pieces,most points on cars,112,8.90,0%,99%,9.05,4%,93%
+crowded,objects,all pairs,319,8.08,42%,46%,8.11,31%,45%
+crowded,objects,most points on cars,112,8.91,4%,79%,8.84,4%,69%
+car_crossing,pieces,all pairs,79,10.69,46%,4%,0.93,57%,4%
+car_crossing,pieces,most points on cars,2,27.26,0%,100%,27.26,0%,100%
+car_crossing,objects,all pairs,79,0.50,71%,9%,3.70,32%,19%
+car_crossing,objects,most points on cars,2,26.34,0%,0%,13.24,0%,50%
+calm,pieces,all pairs,79,0.84,90%,0%,0.94,89%,0%
+calm,objects,all pairs,79,1.18,73%,0%,1.94,51%,0%

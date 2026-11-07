@@ -1,0 +1,1196 @@
+# The literature matrix and the lessons learned from each paper. Hand-edited.
+# Rebuild the page after any edit here: scripts/session.sh page literature
+# Every entry is written from the paper's own PDF in this folder, never from a summary.
+# read: "full", "partly", or "not read". read_note says which parts.
+
+title = "Paper One"
+heading = "What the papers teach us"
+lede = "Each paper on file: what goes in, the trick, the cost, where it breaks, and what we take from it."
+note = "A paper counts as read only when its PDF is in literature/ and its entry says how far it was read."
+
+[[families]]
+key = "geometry"
+short = "Geometry"
+label = "Moving objects, by geometry alone"
+note = "No trained model. A point that disagrees with the camera's own motion is dropped or trusted less."
+
+[[families]]
+key = "masks"
+short = "Learned masks"
+label = "Moving objects, by learned masks"
+note = "A trained model finds objects in the picture. Points on them are hidden."
+
+[[families]]
+key = "baseline"
+short = "Baseline"
+label = "Stereo and IMU baselines"
+note = "Systems that assume a still scene. Our method is built on one and measured against it."
+
+[[families]]
+key = "dataset"
+short = "Dataset"
+label = "Datasets"
+note = "The recordings we test on."
+
+[[papers]]
+key = "dynam-slam"
+name = "Dynam-SLAM"
+title = "Dynam-SLAM: An Accurate, Robust Stereo Visual-Inertial SLAM Method in Dynamic Environments"
+authors = "Yin, Li, Tao, Guo, Huang (Harbin Institute of Technology)"
+year = 2023
+venue = "IEEE T-RO 2023"
+family = "geometry"
+sensors = "Two cameras, IMU"
+gpu = "No"
+code = "No"
+code_link = ""
+link = "https://doi.org/10.1109/TRO.2022.3199087"
+pdf = "2023 Yin - Dynam-SLAM, An Accurate, Robust Stereo Visual-Inertial SLAM Method in Dynamic Environments.pdf"
+read = "full"
+read_note = "All 18 pages of text, 2026-10-13, and pages 5 and 6 as pictures to check the equations. The cells of its results tables did not come through as text. The averages quoted here are from its running text."
+goes_in = "Two cameras and an IMU. No model. It is a complete system of its own, not an add-on to another."
+trick = "For every tracked point it works out the 3D position from the two cameras, in two pictures in a row. The IMU says how the camera moved between them. A still point should land where that motion puts it. The gap between where it should be and where it is, is the point's own motion. The gap is divided by its uncertainty, built from four sources: the point's place in the picture, its depth, how well it was tracked, and the IMU. A point too many standard deviations out is called moving. Moving points are not thrown away. Each is assumed to keep a steady speed for one more frame, and stays in the optimiser."
+cost = "CPU only, on a desktop Intel i9-9900K. The moving-point step takes up to 55 ms, and the final pose comes about 11 times a second. It computes depth for the whole picture, not only at the tracked points."
+breaks = "By its own words: vibration, and IMU bias after a long standstill, cause false alarms. Motion blur and one object hiding another upset the tracking, and still points near the outline of a moving object get called moving. Objects that change shape and changes in brightness hurt. It was tested on a ground robot moving at 10 cm a second in a 10 m room, with a person carrying a board 0.5 to 2 m from the camera. It was not tested on VIODE, on a UAV in a moving scene, or with far objects. As printed, its equations take the camera's motion between two pictures from the sum of the IMU readings alone, with no term for the speed the camera already has and none for gravity. That may pass on a slow robot. A UAV at speed needs both."
+viode = "Not tested on VIODE. On its own eight recordings its average error is 0.079 m, against 0.502 m for ORB-SLAM3 with two cameras and an IMU."
+lessons = [
+    "This is the gate we first sketched: stereo depth, the IMU's prediction, the gap between them, tested in standard deviations. It was published in 2023. We cannot claim that test.",
+    "What it leaves open, by its own account: it judges single points, and it misjudges still points near a moving outline. A decision per region would address both. No paper on file does that with two cameras, an IMU, and no model.",
+    "It was never run on VIODE or at UAV speed, and no code was found on 2026-10-13. No paper on file reports this family on VIODE. Rebuilding its test on our bench and measuring it there would be new information, before any idea of ours.",
+    "Its test conditions flatter stereo: the moving objects are within 2 m. On VIODE the cameras are 5 cm apart and the cars are farther. Whether the test still tells moving from still at 10 m is not known. This is the first thing to measure.",
+    "Its uncertainty recipe is a ready blueprint: four sources added up, then a chi-square cut-off at 95 or 99 percent. The choice between the two barely changed the final error.",
+    "It keeps moving points by assuming steady speed, and DFF-VIO does the same with one camera. Two papers now say that dropping is the weaker choice when objects fill the view.",
+    "About 11 poses a second on a desktop CPU is slow for a UAV. A lighter version, with depth only at the tracked points, is an open gain.",
+    "It scores the detector alone, with recall and precision against labelled moving points. VIODE's labels let us score ours the same way.",
+]
+
+[[papers]]
+key = "dynavins"
+name = "DynaVINS"
+title = "DynaVINS: A Visual-Inertial SLAM for Dynamic Environments"
+authors = "Song, Lim, Lee, Myung (KAIST)"
+year = 2022
+venue = "IEEE RA-L 2022"
+family = "geometry"
+sensors = "One or two cameras, IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/url-kaist/dynaVINS"
+link = "https://arxiv.org/abs/2208.11500"
+pdf = "2022 Song - DynaVINS, A Visual-Inertial SLAM for Dynamic Environments.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-13."
+goes_in = "One or two cameras and an IMU. It is built on VINS-Fusion."
+trick = "Every tracked point carries a trust weight between 0 and 1. The IMU predicts where the camera is. A point that lands far from where that pose says it should gets a low weight, so it stops pulling the estimate. The weight is solved together with the pose, inside the optimiser. A second term keeps a point's old weight, more firmly the longer the point has been tracked."
+cost = "No GPU and no model. The optimiser step takes 53 ms against 31 ms for VINS-Fusion on parking lot high. Two tuning numbers, set differently for VIODE and for their own recordings."
+breaks = "Sharp motion makes the IMU prediction poor, so still points get rejected. The memory term is the patch. A new point still pulls the estimate before its weight drops. It knows nothing about objects, so points on one car are judged one by one. At night its stereo mode is worse than its one-camera mode."
+viode = "Stereo and IMU, parking lot: 0.049, 0.042, 0.064, 0.042 m. These are the lowest numbers printed for the parking lot."
+lessons = [
+    "The yardstick we planned to use, the pose predicted by the IMU, is already published here. Our gate cannot claim it as new. What it can still claim: it acts before SLAM, on regions and not single points, and on an unchanged SLAM system.",
+    "A hard yes or no is risky. A still point thrown out once never comes back. They use a soft weight with memory. Our gate needs memory over time too.",
+    "Stereo is used only to fix a point's depth. The left and right pictures are taken at the same instant, so the pair says nothing about motion.",
+    "A parked car that drives off while out of view poisons loop closing. VIODE does not test this. ORB-SLAM3 closes loops, so it matters for us.",
+    "The degradation rate, error at high divided by error at none, is a one-number measure of robustness that we can report.",
+    "Their ORB-SLAM3 in stereo and IMU mode diverges on parking lot mid and high. Ours measured 0.364 and 0.287 m. One camera against two does not explain our open question.",
+]
+
+[[papers]]
+key = "stag-vio"
+name = "STAG-VIO"
+title = "STAG-VIO: Stabilized Prompt-to-Geometry Interface for Robust Dynamic Visual-Inertial Odometry"
+authors = "Zhou, Liu, Xie, Zhang, Hu, Zhao (Wuhan University)"
+year = 2026
+venue = "IROS 2026"
+family = "masks"
+sensors = "One camera, IMU"
+gpu = "Yes"
+code = "No"
+code_link = ""
+link = "https://arxiv.org/abs/2411.19289"
+pdf = "2026 Zhou - STAG-VIO, Stabilized Prompt-to-Geometry Interface for Robust Dynamic Visual-Inertial Odometry.pdf"
+read = "full"
+read_note = "All 11 pages, 2026-10-13."
+goes_in = "One camera and an IMU, by every sign in the paper. It never mentions stereo, and its reference system is VINS-Mono. Two trained models: YOLO11x finds boxes, MobileSAM cuts out the object inside each box."
+trick = "It does not improve the models. It tracks each box with a Kalman filter so that the box, and so the mask, stops flickering between frames. The masks are then grown on purpose, and the points lost to the mask are refilled and spread over the still part of the picture."
+cost = "An RTX 4090D, at about 19 frames a second with the heavy model run on every second frame."
+breaks = "By its own words: the detector only knows the object types it was trained on, the mask-growing sizes are tied to the picture size, and the speed leaves little room. It never checks motion, so a parked car is hidden like a moving one. Not tested: stereo, a real UAV, objects the detector has never seen."
+viode = "Parking lot: 0.099, 0.160, 0.204, 0.094 m. City by day: 0.107, 0.156, 0.138, 0.204 m."
+lessons = [
+    "A stable mask beats a sharp one. Removing the flicker cut their error by up to 83 percent, more than any other part.",
+    "Hide more than the object. A moving point that leaks in costs far more than a still point that is lost. They grow every mask with a 25 by 25 pixel kernel.",
+    "When the mask takes much of the view, refill the points and spread them over what is left.",
+    "It asks what the object is, never whether it moves. A gate that tests motion answers a different question.",
+    "A desktop GPU does not fly on a small UAV. Cost is a fair ground to compete on.",
+    "Its ORB-SLAM3 row is far worse than ours: 6.742 m on parking lot mid against 0.364 m measured here. The paper does not say which mode it ran.",
+]
+
+[[papers]]
+key = "dynavins-pp"
+name = "DynaVINS++"
+title = "DynaVINS++: Robust Visual-Inertial State Estimator in Dynamic Environments by Adaptive Truncated Least Squares and Stable State Recovery"
+authors = "Song, Lim, Lee, Myung (Hyundai, MIT, KAIST)"
+year = 2024
+venue = "IEEE RA-L 2024"
+family = "geometry"
+sensors = "One or two cameras, IMU"
+gpu = "No"
+code = "No"
+code_link = ""
+link = "https://arxiv.org/abs/2410.15373"
+pdf = "2024 Song - DynaVINS++, Robust Visual-Inertial State Estimator in Dynamic Environments by Adaptive Truncated Least Squares and Stable State Recovery.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-13."
+goes_in = "One or two cameras and an IMU. Built on VINS-Fusion, like DynaVINS."
+trick = "Two changes to DynaVINS. First, a point whose error passes a cut-off gets a weight of exactly zero, and the cut-off moves with the scene: it is set from the error of the points that are trusted right now, so a sharp turn widens it. Second, a safety net for an object that starts to move while it is being watched. Such an object is still trusted, so it drags the estimate and corrupts the IMU bias. The system checks whether the bias still agrees with the IMU. If not, it goes back to the last good state and tries again with a tighter cut-off."
+cost = "No GPU. It ran on a Ryzen 3900X CPU. The optimiser step takes 44 ms against 37 ms for VINS-Fusion and 75 ms for DynaVINS. Four tuning numbers."
+breaks = "With no moving cars it is not the best: 0.106 m on parking lot none against 0.079 m for DynaVINS in the same table. It still judges single points, not objects. The authors name this as future work: telling whether an unlabelled object is still or moving."
+viode = "Stereo and IMU, parking lot: 0.106, 0.091, 0.083, 0.091 m. City by day: 0.149, 0.129, 0.136, 0.168 m."
+lessons = [
+    "The hard case is an object that starts to move while in view. Trust built up while it stood still works against you. Trust must be able to fall at once and rise only slowly.",
+    "Errors from moving points leak into the IMU bias, and then the estimate diverges. Once the bias is wrong, the IMU stops being a fair judge of which points move. Keeping moving points out early protects the judge.",
+    "The cut-off should scale with how well the trusted points fit right now, not sit at one fixed number.",
+    "VIODE has no object that starts to move mid-view. They recorded their own two tests for it. Our simulator could stage this case later.",
+    "They compare all systems with the same settings: 200 points at most, 15 pixels apart. In this table DynaVINS scores 0.148 m on parking lot high. Its own paper prints 0.042 m. Settings move the numbers this much.",
+    "They say plainly that mask methods throw away good points on parked cars. Nobody in this family groups points into objects either. That middle ground is where our gate could sit.",
+]
+
+[[papers]]
+key = "viode"
+name = "VIODE"
+title = "VIODE: A Simulated Dataset to Address the Challenges of Visual-Inertial Odometry in Dynamic Environments"
+authors = "Minoda, Schilling, Wüest, Floreano, Yairi (Tokyo, EPFL)"
+year = 2021
+venue = "IEEE RA-L 2021"
+family = "dataset"
+sensors = "Two cameras, IMU, label pictures"
+gpu = "n/a"
+code = "Data only"
+code_link = "https://github.com/kminoda/VIODE"
+link = "https://arxiv.org/abs/2102.05965"
+pdf = "2021 Minoda - VIODE, A Simulated Dataset to Address the Challenges of Visual-Inertial Odometry in Dynamic Environments.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-13."
+goes_in = "A simulated UAV in AirSim. Three places: parking lot, city by day, city by night. Each is flown four times on the same path with the same IMU data, with 0, 1, 2 or 3, and 6 or 11 moving cars. Two cameras 5 cm apart, 752 by 480 pixels, 20 pictures a second. IMU at 200 a second. A label picture for every frame."
+trick = "Only the moving cars change between the four flights of a place. So any change in error is caused by the moving cars and nothing else. The paper also measures how dynamic each flight is: the share of the picture covered by moving cars."
+cost = "Nothing to run. The bags are about 5 GB each."
+breaks = "It is a simulation. The IMU has no rotor vibration, so it is cleaner than on a real UAV. Each place has only one or two parked cars. The cars drive at constant speed and none starts to move mid-view. The paper itself tests only one-camera systems."
+viode = "Share of the picture on moving cars, on average: parking lot 0.5, 8.9, 10.5 percent at low, mid, high. City by day 1.1, 2.0, 8.4 percent."
+lessons = [
+    "The oracle test is already done for one camera. Their VINS-Mask hides every vehicle with the true labels, and the error at high over the error at none falls from about 15 to about 1.2. Our oracle run on stereo ORB-SLAM3 is a new measurement, not a new idea.",
+    "Part of our open question is answered in their Table II. At mid, moving cars cover 8.9 percent of the picture in the parking lot and 2.0 percent in the city by day. At high the two are close, 10.5 and 8.4 percent, so coverage alone does not explain why the city stays easy for us.",
+    "The cameras are 5 cm apart. By our own arithmetic a point 10 m away shifts only about 2 pixels between the two pictures. Depth from stereo is rough beyond that, so a gate that leans on depth works up close and weakens with distance.",
+    "VIODE has one or two parked cars per place. It cannot show the value of keeping parked cars. That claim would need a test of our own.",
+    "The simulated IMU is cleaner than a real one. A gate that trusts the IMU will look better on VIODE than in flight. The paper must say so.",
+    "The authors name our question as future work: telling parked cars from moving ones.",
+    "They ran each system ten times per flight, the same count as our rule for final numbers.",
+]
+
+[[papers]]
+key = "rp-vio"
+name = "RP-VIO"
+title = "RP-VIO: Robust Plane-based Visual-Inertial Odometry for Dynamic Environments"
+authors = "Ram, Kharyal, Harithas, Krishna (IIIT Hyderabad)"
+year = 2021
+venue = "IROS 2021"
+family = "masks"
+sensors = "One camera, IMU"
+gpu = "Yes"
+code = "Yes"
+code_link = "https://github.com/karnikram/rp-vio"
+link = "https://arxiv.org/abs/2103.10400"
+pdf = "2021 Ram - RP-VIO, Robust Plane-based Visual-Inertial Odometry for Dynamic Environments.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-13."
+goes_in = "One camera and an IMU, built on VINS-Mono. A trained model that marks flat surfaces in the picture, such as the floor and walls. It ran on a GTX Titan X at 30 frames a second."
+trick = "It turns the question around. It does not look for what moves. It looks for what is surely still, flat surfaces, and uses only the points on them. A flat surface also obeys a simple rule between two pictures, which gives the optimiser one more constraint."
+cost = "A GPU for the plane model. The rest ran on a 6-core CPU with 8 GB of RAM."
+breaks = "It needs flat surfaces in view. A flat side of a truck is a moving plane. When every point lies on one plane, the standard start-up of VINS-Mono fails. On VIODE it was tested on one flight only, city by night at high, using the true labels to keep only road points."
+viode = "City by night, high, one camera: 0.32 m against 0.73 m for VINS-Mono."
+lessons = [
+    "There are two ways to ask the question: what moves, or what is surely still. Keeping only sure points worked with far fewer points. A few stable points can beat many doubtful ones.",
+    "Start-up is the most fragile moment. VINS-Mono took most of its error there when a moving figure was close. VIODE has no moving cars during start-up, so it does not test this.",
+    "They shrink each mask at its edge so that no point sits on the border of an object. STAG-VIO grows its masks for the same reason. Both guard the border.",
+    "They report the median of five runs, as we do now.",
+    "STAG-VIO's related work describes this paper as a check between the picture and the IMU. That is not what it does. Even a paper's summary of another paper has to be checked against the source.",
+]
+
+[[papers]]
+key = "rd-vio"
+name = "RD-VIO"
+title = "RD-VIO: Robust Visual-Inertial Odometry for Mobile Augmented Reality in Dynamic Environments"
+authors = "Li, Pan, Huang, Zhang, Wang, Bao, Zhang (Zhejiang University, SenseTime)"
+year = 2024
+venue = "IEEE TVCG 2024"
+family = "geometry"
+sensors = "One camera, IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/openxrlab/xrslam"
+link = "https://arxiv.org/abs/2310.15072"
+pdf = "2024 Li - RD-VIO, Robust Visual-Inertial Odometry for Mobile Augmented Reality in Dynamic Environments.pdf"
+read = "partly"
+read_note = "Abstract, related work, and the whole method on moving points (sections 1 to 3.2), the limits, and the conclusion, 2026-10-13. The pure-rotation part and most of the experiments were skimmed."
+goes_in = "One camera and an IMU, on a phone. No model and no GPU."
+trick = "A vote among the points, with two rules that plain voting lacks. First, a point only counts if it agrees with the camera pose fitted from the picture and also with the pose predicted by the IMU. Second, the winning group is not the largest one. It is the one whose points are most spread over the picture, because points on a moving object sit together in one patch and the background is everywhere. Points that have been tracked for longer get more say. A second pass sets its cut-off from the errors seen in the first."
+cost = "Light enough to run in real time on an iPhone X."
+breaks = "By its own words: it loses track when the scene stays extreme for a long time and no valid points remain. On a still scene, a still point wrongly thrown out costs a little accuracy. In its second pass, a point that moves along the line of the camera's own motion looks still. Stereo depth would remove that blind spot, and this system has one camera."
+viode = "Not in this paper. VINS-Mah prints it for the parking lot with one camera: 0.128, 0.144, 0.167, 0.169 m."
+lessons = [
+    "Do not let the largest group win. A big moving object can be the largest group. Where the points sit matters: spread out means background, bunched means object. This is a cheap way to think in regions without any model.",
+    "Ask for agreement with both the picture and the IMU. The paper shows that the IMU alone removes only part of the moving points.",
+    "With one camera, motion along the camera's own direction of travel cannot be seen. Two cameras measure depth directly, so stereo is a real advantage for us here.",
+    "A point's age is evidence. A point tracked for a long time is more likely still. But DynaVINS++ shows where this fails: an object that starts moving.",
+    "Set the cut-off from what the data shows right now. Three papers arrive at this: RD-VIO, DynaVINS++ and VINS-Mah.",
+]
+
+[[papers]]
+key = "vins-mah"
+name = "VINS-Mah"
+title = "VINS-Mah: A Robust Monocular Visual-Inertial State Estimator for Dynamic Environments"
+authors = "Hu, Gardi (UESTC, Khalifa University)"
+year = 2026
+venue = "IEEE RA-L 2026"
+family = "geometry"
+sensors = "One camera, IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/hyq123-cmd/VINS-Mah"
+link = "https://doi.org/10.1109/LRA.2026.3656724"
+pdf = "2026 Hu - VINS-Mah, A Robust Monocular Visual-Inertial State Estimator for Dynamic Environments.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-13. Table II was read from the page picture."
+goes_in = "One camera and an IMU, built on VINS-Mono. No model."
+trick = "It replaces the hand-set cut-off with a statistical test. For each point it estimates how uncertain its error is, from three sources: how well the point was tracked in the picture, how well its depth is known, and how well the camera pose is known. The error is divided by that uncertainty. A point that is too many standard deviations out is removed, before the optimiser sees it."
+cost = "Real time on a Jetson Orin NX, a small computer that a UAV can carry. A moderate overhead over VINS-Mono."
+breaks = "The depth-uncertainty formula has three numbers that were fitted on VIODE's own flights. On VIODE it comes second to DFF-VIO. The authors say VIODE is easy in one way: it has no motion blur and no harsh light changes. It rejects moving points outright, and using them is left as future work."
+viode = "One camera, parking lot: 0.106, 0.110, 0.167, 0.143 m. City by day: 0.169, 0.218, 0.226, 0.268 m."
+lessons = [
+    "A cut-off in pixels is the weak spot of this family. A cut-off in standard deviations carries over to new scenes. Our gate should divide its error by its uncertainty too.",
+    "Stereo depth has a known uncertainty that grows with distance. That fits this test well: a far point gets a wide allowance on its own, with no special rule.",
+    "Its related work pointed us to Dynam-SLAM, which builds stereo scene flow from the pose predicted by the IMU and tests it against its uncertainty. That paper is now read and has its own entry. It is the gate we planned.",
+    "Remove the point before the optimiser, not after. VINS-Mono removes bad points only after they have pulled on one optimiser step.",
+    "A second target computer for the cost comparison: they report run time on a Jetson Orin NX.",
+    "Their ORB-SLAM3 column, with one camera, reads 2.1 to 6.4 m on the parking lot. That matches STAG-VIO's ORB-SLAM3 row. So the very large ORB-SLAM3 errors in these papers are one-camera numbers.",
+    "DynaVINS does well on VIODE and fails on real phone recordings, where its tuning numbers do not carry over. A method tuned on VIODE alone proves little.",
+]
+
+[[papers]]
+key = "dff-vio"
+name = "DFF-VIO"
+title = "DFF-VIO: A General Dynamic Feature Fused Monocular Visual-Inertial Odometry"
+authors = "Luo, Hu, Ding, Li, Zhao, Liu, Wang (Xidian University)"
+year = 2025
+venue = "IEEE TCSVT 2025"
+family = "geometry"
+sensors = "One camera, IMU"
+gpu = "No"
+code = "Not checked"
+code_link = ""
+link = "https://doi.org/10.1109/TCSVT.2024.3482573"
+pdf = "2025 Luo - DFF-VIO, A General Dynamic Feature Fused Monocular Visual-Inertial Odometry.pdf"
+read = "partly"
+read_note = "Abstract, introduction, related work, how moving points are recognised, the VIODE results, the ablations, and the limits, 2026-10-13. The optimiser mathematics and the ADVIO results were skipped."
+goes_in = "One camera and an IMU, built on VINS-Fusion. No model."
+trick = "Two steps. First it spots moving points with two tests against the place the IMU predicts for a still point: the point moved in a different direction, and by a distance inside a band, not too small and not too large. Second, and this is the new part, it does not throw those points away. It assumes objects move slowly and smoothly between pictures, and keeps the moving points in the optimiser with that motion taken into account."
+cost = "No GPU. The optimiser takes 44 ms against 43 ms for VINS-Fusion."
+breaks = "By its own words: the slow-motion assumption fails for fast objects, and it relies heavily on a clean IMU, so vibration or fast motion of the carrier breaks it. Both matter on a UAV. It is not the best at night."
+viode = "One camera, as printed in VINS-Mah: parking lot 0.094, 0.111, 0.444, 0.143 m. City by day 0.138, 0.158, 0.141, 0.170 m."
+lessons = [
+    "A warning for any gate that hides points. Their version that spots moving points and simply drops them was the worst of their five, and it failed on VIODE's high flights. Too few points were left. If we hide, we must make sure enough good points remain.",
+    "The oracle in the VIODE paper worked while their drop-only version failed. The difference is likely wrong calls: still points dropped by mistake. The quality of the yes or no matters more than the idea of dropping.",
+    "Use two tests, direction and size. A size test alone cannot tell a moving point from a badly tracked still one.",
+    "It still scores 0.444 m on parking lot mid, worse than plain ORB-SLAM3 measured here with two cameras (0.364 m). Parking lot mid is hard for more than one family.",
+    "It leans on the IMU more than any other paper here, and says vibration breaks it. VIODE's IMU has no rotor vibration. This is the main risk of our own direction.",
+]
+
+[[papers]]
+key = "samslam"
+name = "SamSLAM"
+title = "SamSLAM: A Visual SLAM Based on Segment Anything Model for Dynamic Environment"
+authors = "Chen, Wang, Mai, Yang (Zhejiang University)"
+year = 2024
+venue = "ICRCA 2024"
+family = "masks"
+sensors = "One camera with depth, no IMU"
+gpu = "Yes"
+code = "Not checked"
+code_link = ""
+link = "https://doi.org/10.1109/ICRCA60878.2024.10649185"
+pdf = "2024 Chen - SamSLAM, A Visual SLAM Based on Segment Anything Model for Dynamic Environment.pdf"
+read = "partly"
+read_note = "Abstract, introduction, related work, the whole method, and the conclusion, 2026-10-13. The results tables were skimmed."
+goes_in = "A camera that also measures depth, and no IMU. Built on ORB-SLAM3. The Segment Anything Model cuts each picture into regions, with no list of object types."
+trick = "Geometry decides and the model spreads the decision. A point is tested against the camera's own motion between two pictures. If it fails, every point in the same region is dropped too. So the motion test says what moves, and the regions say how far the moving thing reaches."
+cost = "A workstation GPU (RTX A3000). The authors name speed as future work, so it is not real time yet."
+breaks = "Its motion test uses the pictures alone. It cannot see an object that moves along the camera's own direction of travel, and it can be fooled when one object fills the view. It was tested indoors only, on people, balloons and boxes, with a depth camera and no IMU."
+viode = "Not tested on VIODE."
+lessons = [
+    "This is the closest paper to the idea of a motion gate that works on regions. It already joins a motion test with regions. What it lacks is what we have: an IMU, stereo, and no heavy model.",
+    "One failed point condemns its whole region. That is how a point test becomes an object test. We need regions too, and the open question is how to get them without a large model.",
+    "It asks whether the thing moves, not what it is. So a parked car keeps its points. This is the question we want, answered with a tool too heavy to fly.",
+    "It is built on ORB-SLAM3 by changing which points are kept at the start. The same hook is the one our gate would use.",
+]
+
+[[papers]]
+key = "dynaslam"
+name = "DynaSLAM"
+title = "DynaSLAM: Tracking, Mapping and Inpainting in Dynamic Scenes"
+authors = "Bescos, Fácil, Civera, Neira (Universidad de Zaragoza)"
+year = 2018
+venue = "IEEE RA-L 2018"
+family = "masks"
+sensors = "One camera, two cameras, or a depth camera. No IMU"
+gpu = "Yes"
+code = "Yes"
+code_link = "https://github.com/BertaBescos/DynaSLAM"
+link = "https://arxiv.org/abs/1806.05620"
+pdf = "2018 Bescos - DynaSLAM, Tracking, Mapping and Inpainting in Dynamic Scenes.pdf"
+read = "partly"
+read_note = "Abstract, introduction, the whole system description, and the timing, 2026-10-13. The KITTI results (section IV-B, Tables V and VI) and the conclusion, 2026-10-25. The TUM results are not studied."
+goes_in = "A camera and no IMU. Built on ORB-SLAM2. A trained model, Mask R-CNN, marks 19 kinds of things that can move, such as people and cars."
+trick = "With one or two cameras it hides every object of those kinds, moving or not. With a depth camera it adds a motion test: it carries a point from five earlier pictures into the current one and compares the depth it should have with the depth measured. If they differ by more than 0.4 m, the point moved. It then grows a region around that point in the depth picture, so a carried book or a pushed chair is caught too."
+cost = "Not real time, by its own words. The model alone takes 195 ms a picture on a Tesla M40 GPU."
+breaks = "In stereo mode there is no motion test, so parked cars are hidden. It only knows its 19 kinds. On VIODE, as run by the DynaVINS authors in stereo, it diverges on parking lot mid and high. They say it cannot detect objects that are very close, and that too few still points are left."
+viode = "Stereo, no IMU, as printed in DynaVINS: parking lot 0.108, 0.170, lost, lost. City by day 1.621, 1.426, 1.638, lost. On KITTI, its own Table V, two cameras, no IMU, ten runs per drive: ATE on drives 00 to 10 of 1.4, 9.4, 6.7, 0.6, 0.2, 0.8, 0.8, 0.5, 3.5, 1.6, 1.2 m, against 1.3, 10.4, 5.7, 0.6, 0.2, 0.8, 0.8, 0.5, 3.6, 3.2, 1.0 m for ORB-SLAM2 as printed in the ORB-SLAM2 paper. Drift on drive 01: 1.57 percent, against 1.39 for ORB-SLAM2."
+lessons = [
+    "The first system to pair a mask with a motion test, in 2018. Its motion test compares depths, and that needs a depth sensor. With two cameras we have depth too, so the same test is open to us.",
+    "It gets a region without a model: start from a point that moved and grow outward in the depth picture while the depth stays smooth. This is a candidate for how our gate gets regions.",
+    "The border of a mask is itself a trap. The cut edge looks like a strong corner to the point detector. They discard points on mask borders. If we paint over regions in the picture, we create the same false corners and must handle them.",
+    "Masks without an IMU fail on VIODE. When cars fill the view, hiding them leaves almost nothing to track, and only the IMU carries the system through.",
+    "A fixed depth cut-off of 0.4 m was tuned on 30 hand-labelled indoor pictures. It would not carry over to a UAV outdoors. Another case for a cut-off in standard deviations.",
+    "On KITTI, hiding every car pays only where the cars move. By its own words every vehicle moves on drives 01 and 04, and there it helps a little (drive 01: 9.4 m against 10.4). Where most cars are parked (00, 02, 06) it costs accuracy, because the corners left are far and on plain surfaces. Li 2021 makes the same case for keeping parked cars. Drive 01 is the KITTI drive on our bench.",
+]
+
+[[papers]]
+key = "orb-slam3"
+name = "ORB-SLAM3"
+title = "ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM"
+authors = "Campos, Elvira, Gómez Rodríguez, Montiel, Tardós (Universidad de Zaragoza)"
+year = 2021
+venue = "IEEE T-RO 2021"
+family = "baseline"
+sensors = "One or two cameras or a depth camera, with or without IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/UZ-SLAMLab/ORB_SLAM3"
+link = "https://arxiv.org/abs/2007.11898"
+pdf = "2021 Campos - ORB-SLAM3, An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map SLAM.pdf"
+read = "partly"
+read_note = "Abstract, introduction, tracking and mapping, robustness to tracking loss, the EuRoC results, computing time, and conclusions, 2026-10-13. Camera models, IMU start-up mathematics, map merging, and the TUM-VI results were skipped."
+goes_in = "Cameras, with or without an IMU. It is the system on our bench, run with two cameras and an IMU."
+trick = "It keeps a map and keeps using it. A point seen seconds or minutes ago is matched again when it comes back into view, and that removes drift in places already visited. When it loses the picture, it flies on the IMU for up to five seconds and searches for its old points. If that fails it starts a new map and joins it to the old one later."
+cost = "CPU only. Real time at 30 to 40 pictures a second on a desktop Intel i7-7700."
+breaks = "The paper does not contain the words dynamic, moving object, or outlier. It assumes a still world and says nothing about what happens otherwise. It notes that stereo depth gets less exact when the scene is far away."
+viode = "Not tested on VIODE by its authors. Measured here with two cameras and an IMU: parking lot 0.069, 0.078, 0.364, 0.287 m."
+lessons = [
+    "It reports the median of ten runs and shows the spread, because one run is not a result. Our rule of ten runs for final numbers matches it.",
+    "It rarely declares itself lost: the IMU carries it for five seconds, then a new map takes over. This is a likely reason it never lost track on our bench. Papers that print lost or diverged may be using a different rule for lost than the system's own.",
+    "Its strength is also a risk in moving scenes. A point on a car that entered the map stays in the map and is matched again later. A gate must keep such points out at the door.",
+    "Farther scenes mean worse stereo depth, in its authors' own words. The same holds for VIODE's 5 cm camera spacing.",
+    "It runs on a CPU. A gate added in front of it should not need more than that, or the cost story is lost.",
+]
+
+[[papers]]
+key = "vins-fusion"
+name = "VINS-Fusion"
+title = "A General Optimization-based Framework for Local Odometry Estimation with Multiple Sensors"
+authors = "Qin, Pan, Cao, Shen (HKUST)"
+year = 2019
+venue = "arXiv 2019"
+family = "baseline"
+sensors = "Two cameras, or one camera and IMU, or two cameras and IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/HKUST-Aerial-Robotics/VINS-Fusion"
+link = "https://arxiv.org/abs/1901.03638"
+pdf = "2019 Qin - A General Optimization-based Framework for Local Odometry Estimation with Multiple Sensors.pdf"
+read = "partly"
+read_note = "Abstract, introduction, the discussion, the experiments, 2026-10-13. The method mathematics was skipped."
+goes_in = "Cameras and an IMU in three combinations. Every sensor is one term in a single optimisation, so a sensor can be added or dropped."
+trick = "A general frame, not a clever trick. It tracks points from picture to picture and optimises a short window of recent poses with the IMU. It is the base that DynaVINS, DynaVINS++ and DFF-VIO are built on."
+cost = "CPU only."
+breaks = "Stereo without the IMU failed on EuRoC's two hardest flights. Stereo with the IMU was not always better than one camera with the IMU, because two cameras need a more exact calibration."
+viode = "Stereo and IMU, as printed in DynaVINS++: parking lot 0.121, 0.121, 0.212, 0.300 m."
+lessons = [
+    "Three of the systems we compare against share this base. To compare like with like against the DynaVINS family, this is the fair base to measure on our bench.",
+    "It only removes a bad point after the optimiser has used it once. Several later papers start from this weakness.",
+    "A second camera is not free accuracy. It adds calibration error. On VIODE the calibration is exact because it is simulated, so stereo looks better there than it would on real hardware.",
+]
+
+[[papers]]
+key = "okvis2-x"
+name = "OKVIS2-X"
+title = "OKVIS2-X: Open Keyframe-based Visual-Inertial SLAM Configurable with Dense Depth or LiDAR, and GNSS"
+authors = "Boche, Jung, Barbas Laina, Leutenegger (TU Munich, ETH Zurich)"
+year = 2025
+venue = "IEEE T-RO 2025"
+family = "baseline"
+sensors = "Cameras and IMU, with optional depth, LiDAR and GNSS"
+gpu = "Optional"
+code = "Yes"
+code_link = "https://github.com/ethz-mrl/OKVIS2-X"
+link = "https://arxiv.org/abs/2510.04612"
+pdf = "2025 Boche - OKVIS2-X, Open Keyframe-based Visual-Inertial SLAM Configurable with Dense Depth or LiDAR, and GNSS.pdf"
+read = "partly"
+read_note = "Abstract, start of the introduction, the visual front end, the EuRoC results text, timing, and the mentions of moving content, 2026-10-13. Mapping, LiDAR, GNSS, and the other datasets were skipped. 24 pages in all."
+goes_in = "Cameras and an IMU at the core. Depth cameras, learned depth, LiDAR and GNSS can be switched on."
+trick = "A full system that also builds a dense map of free and occupied space, in pieces, so it scales to kilometres. The map can be used directly for path planning. The part that matters to us is small: a light segmentation model runs on keyframes only, on the CPU, and removes matches that fall in the sky."
+cost = "The camera and IMU core runs on a CPU, at up to 47 pictures a second on EuRoC. The depth models need a GPU. The authors run it on a drone with an NVIDIA Orin NX."
+breaks = "It assumes a still world. Its conclusion lists dynamic objects among the things left for future work."
+viode = "Not tested on VIODE."
+lessons = [
+    "Slow motion is what a robust loss misses. They mask the sky because drifting clouds are not rejected as outliers. A slow car is the same kind of problem as a cloud.",
+    "A pattern for cheap masks: a small model, on keyframes only, on the CPU, off the main thread. If we ever add a model, this is the budget to copy.",
+    "The strongest baseline of 2025 has not dealt with moving objects. The problem is still open at the top.",
+    "Its map of free space is what a path planner needs. This is the bridge to navigation, the wider interest behind this paper.",
+]
+
+[[papers]]
+key = "mavis"
+name = "MAVIS"
+title = "MAVIS: Multi-Camera Augmented Visual-Inertial SLAM using SE2(3) Based Exact IMU Pre-integration"
+authors = "Wang, Ng, Sa, Parra, Rodriguez-Opazo, Lin, Li (Tencent, ANU)"
+year = 2024
+venue = "arXiv 2023, version 5 of 2024"
+family = "baseline"
+sensors = "Several cameras, IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/MAVIS-SLAM/OpenMAVIS"
+link = "https://arxiv.org/abs/2309.08142"
+pdf = "2024 Wang - MAVIS, Multi-Camera Augmented Visual-Inertial SLAM using SE2(3) Based Exact IMU Pre-integration.pdf"
+read = "partly"
+read_note = "Abstract, introduction, front end, back end, and the practical details, 2026-10-13. The IMU mathematics and the results tables were skipped."
+goes_in = "A rig of several cameras that overlap only in part, and an IMU."
+trick = "A more exact way to add up IMU readings between two pictures. The usual way assumes the IMU does not rotate between readings. Theirs does not, so it holds up under fast turns and long gaps between pictures."
+cost = "CPU only, on a desktop AMD Ryzen 9."
+breaks = "It assumes a still world. More cameras cost more computing. It is far from our problem and is on file as a strong baseline only."
+viode = "Not tested on VIODE."
+lessons = [
+    "The quality of the IMU prediction depends on how the readings are added up, not only on the sensor. A gate that trusts the IMU inherits this. Fast turns are where the simple method is weakest.",
+    "They brighten dark pictures before finding points. A cheap step that could matter for city by night.",
+]
+
+# Lessons that more than one paper supports. These shape our own method.
+
+[[papers]]
+key = "flowfusion"
+name = "FlowFusion"
+title = "FlowFusion: Dynamic Dense RGB-D SLAM Based on Optical Flow"
+authors = "Zhang, Zhang, Li, Nakamura, Zhang (University of Tokyo; Beijing University of Civil Engineering and Architecture)"
+year = 2020
+venue = "ICRA 2020 (arXiv 2003.05102)"
+family = "geometry"
+sensors = "Depth camera (RGB-D), no IMU"
+gpu = "Yes: two GTX 1080 Ti on a desktop"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/2003.05102"
+pdf = "2020 Zhang - FlowFusion, Dynamic Dense RGB-D SLAM Based on Optical Flow.pdf"
+read = "full"
+read_note = "All of the arXiv copy (3 pages, with its figures and two tables), 2026-10-16."
+goes_in = "A depth camera, two pictures in a row. No IMU and no object detector. Its motion signal comes from a trained optical flow network, PWC-Net, so it is not free of trained models."
+trick = "Cut the 3D points of the first picture into small clusters of similar brightness (supervoxels), and treat each cluster as one rigid piece. Estimate the camera's motion from brightness and depth. From that motion alone, predict how each pixel should move (the ego flow), and subtract it from the measured optical flow. What is left, the flow residual, is the pixel's own motion. Each cluster gets a score from its brightness, depth, and flow residuals, and neighbouring clusters are pulled toward the same call. The camera's motion is then estimated again from the still clusters, for up to 8 rounds."
+cost = "A desktop with two GTX 1080 Ti GPUs. The paper gives no frame rate."
+breaks = "By its own words: slight motions, and very fast motions, which spoil the optical flow. A humanoid robot's fast turns and shaking gave it trouble. Feet on the ground were merged into the still floor through the link between neighbouring clusters. It assumes the robot starts in a still scene. Tested on TUM RGB-D and a humanoid robot's recordings, never on a UAV, with stereo, or on VIODE."
+viode = "Not tested on VIODE. On TUM fr3/walking_xyz: 0.12 m, against 0.21 m for StaticFusion and 0.041 m for PoseFusion, which uses a person detector."
+lessons = [
+    "It already decides by region: small clusters judged as a whole, with neighbours pulled to the same call. Our Part 1 must cite it. What it lacks is what we have: two cameras, an IMU, and no trained network.",
+    "The flow residual is the dense form of our test: the camera's own motion predicts how every pixel should move, and what differs is moving. Our test does this at corners only. A dense form would also cover plain car bodies and new car parts (F-09). Classical dense flow (DIS, already in our OpenCV) could stand in for its trained PWC-Net.",
+    "Its neighbour link merges a moving thing that touches the ground into the ground, as our depth pieces do in F-07. Regions joined by closeness alone fail at contact points.",
+    "Fast rotation and shaking break its optical flow. A UAV turns fast. Any dense flow step must be tried on our fast turns (F-08).",
+    "It alternates: camera motion from the still parts, then the split into moving and still, then the camera motion again. That is one known answer to our lock-out in F4-T2-S4, where the camera motion follows a slow car.",
+]
+
+[[papers]]
+key = "stereo-slammot"
+name = "Stereo SLAMMOT"
+title = "Stereo-based Simultaneous Localization, Mapping and Moving Object Tracking"
+authors = "Lin, Wang (National Taiwan University)"
+year = 2010
+venue = "IROS 2010"
+family = "geometry"
+sensors = "Two cameras, no IMU"
+gpu = "Not read"
+code = "Not looked for"
+code_link = ""
+link = "https://ieeexplore.ieee.org/document/5649653"
+pdf = "2010 Lin - Stereo-based Simultaneous Localization, Mapping and Moving Object Tracking.pdf"
+read = "partly"
+read_note = "Abstract, introduction, and related work, 2026-10-16. The method, the simulations, and the experiments are not read."
+goes_in = "Two cameras. It tracks the moving objects as well as the camera."
+trick = "Not read yet. By its abstract: stereo depth makes a moving object's position observable, where one camera gives only its direction."
+cost = "Not read."
+breaks = "Not read."
+viode = "Not tested on VIODE."
+lessons = [
+    "With one camera, a moving object's distance cannot always be found from directions alone (bearings-only tracking): for some motions of the camera and the object it stays unknown. Earlier one-camera work moved the camera in spirals to make it converge. Two cameras measure the distance in every frame. This is the core reason our test needs stereo.",
+]
+
+[[papers]]
+key = "kitti"
+name = "KITTI"
+title = "Vision meets Robotics: The KITTI Dataset"
+authors = "Geiger, Lenz, Stiller, Urtasun (Karlsruhe Institute of Technology; Toyota Technological Institute at Chicago)"
+year = 2013
+venue = "IJRR 2013"
+family = "dataset"
+sensors = "Two grayscale and two colour cameras (global shutter, about 54 cm apart), GPS/IMU at 100 Hz, rotating laser scanner"
+gpu = "Not applicable"
+code = "Development kit (MATLAB, C++)"
+code_link = ""
+link = "https://doi.org/10.1177/0278364913491297"
+pdf = "2013 Geiger - Vision meets Robotics, The KITTI Dataset.pdf"
+read = "full"
+read_note = "All 6 pages, 2026-10-16. The companion benchmark paper (CVPR 2012) is not read."
+goes_in = "A car driving 6 hours around Karlsruhe: freeways, countryside, city, campus. Real traffic with moving cars, vans, trucks, cyclists, trams, and people. About a quarter of the recordings are online, 180 GB, chosen because they carry object labels."
+trick = "Not a method. The cameras are triggered by the laser scanner as it faces forward, 10 times a second. The GPS/IMU runs at 100 Hz and is not triggered: each picture gets the reading closest in time, at most 5 ms apart, and every reading carries a time stamp. Every object of a movable kind in the front camera's view is labelled as a 3D box over time (a tracklet). The true path is the RTK GPS/IMU, 2 cm and 0.1 degree resolution."
+cost = "Not applicable."
+breaks = "By its own words: the GPS/IMU had outages of about a second, filled in by straight-line interpolation, and some drives had no RTK correction. The colour cameras are less sharp and less sensitive than the grayscale pair. Only 10 pictures a second. The labels are boxes for every object of a movable kind, parked or moving, not pixel masks of moving things."
+viode = "Not VIODE. A ground vehicle with cameras 1.65 m above the road."
+lessons = [
+    "Real moving cars, with an answer key: a 3D box for each car in every picture. Whether a car moves can be read from how its box moves in the world. Our test could be scored on real images the way we score it on VIODE, with boxes instead of pixel masks.",
+    "Its cameras are about 54 cm apart, against VIODE's 5 cm. With its focal length of about 720 px, a point 10 m away shifts about 39 pixels between the two pictures, against about 2 on VIODE. Depth is far better, so it tests our method under kinder depth than a small drone has.",
+    "10 pictures a second, half of VIODE's 20. Our 5-picture window would span half a second, and points move further between pictures.",
+    "The IMU is not triggered with the cameras. Each picture's reading can be up to 5 ms off, and the full 100 Hz stream must be matched by time stamps. Running ORB-SLAM3 with the IMU on it needs that care. The 100 Hz stream is in the raw unsynced download. On drive 01 its stamps run about 50 ms late, measured here and corrected (D-38).",
+    "Papers on file that report KITTI: ORB-SLAM2 (drives 00 to 10, the usual reference), DynaSLAM (00 to 10), and Li 2021 (six drives), all with two cameras and no IMU, and TS-VINS (00 to 10), a two-camera and IMU system that does not say whether it used the IMU there. On drive 01, the drive on our bench, they print ATE of 10.4, 9.4, 9.1 and 8.9 m. No paper found prints a run known to use the IMU on drive 01 (search of 2026-10-25). KITTI's odometry download has no IMU; it must come from the raw drives, as ours does.",
+]
+
+[[papers]]
+key = "long-rgbdi-occlusion"
+name = "Long 2023"
+title = "RGB-D-Inertial SLAM in Indoor Dynamic Environments with Long-term Large Occlusion"
+authors = "Long, Rauch, Zhang, Ivan, Lam, Vijayakumar (Edinburgh)"
+year = 2023
+venue = "arXiv 2303.13316 (2023)"
+family = "geometry"
+sensors = "Depth camera (Azure Kinect), IMU"
+gpu = "Not stated"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/2303.13316"
+pdf = "2023 Long - RGB-D-Inertial SLAM in Indoor Dynamic Environments with Long-term Large Occlusion.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-18, for the novelty check of our claim."
+goes_in = "A depth camera and the IMU inside it, on a wheeled robot indoors. No trained model. Built into ORB-SLAM3."
+trick = "Cut the depth picture into clusters (K-means on depth). Give each cluster a score: how likely it is still. The IMU says how the camera moved. A cluster whose depth disagrees with that motion and with the still map is scored as moving, and neighbouring clusters are pulled toward the same score. The scores, the camera poses, and the IMU biases are solved together in ORB-SLAM3's optimiser. Map points seen as moving in more than half of their keyframes are removed."
+cost = "No timing given. The dense alignment runs on pictures cut down to 320 x 240."
+breaks = "By its own words: outdoors and in texture-less rooms it can fail to find moving objects, and it cannot track them. Tested only indoors, on a wheeled robot, with people pushing stacked boxes close to the camera."
+viode = "Not tested on VIODE. On its own eight recordings with moving boxes: 0.08 to 0.19 m, against 0.87 to 2.66 m for ORB-SLAM3 with an IMU."
+lessons = [
+    "This is the closest paper to our claim. It decides moving or still per region, with no trained model, from the camera motion the IMU gives, and it is built for the case where moving objects fill most of the view. A reviewer will name it first.",
+    "What separates us: two cameras 5 cm apart instead of a depth camera, a drone in a large outdoor-sized scene instead of a slow robot indoors, a filter in front of an unchanged ORB-SLAM3 instead of a new optimiser, and our own motion kept true by the floor and ceiling. It says it fails outdoors; VIODE's city is outdoors.",
+    "It also says the IMU biases go wrong when too few still points remain for a long time. Our floor and ceiling are an answer to the same problem.",
+]
+
+[[papers]]
+key = "long-planar-dynamic"
+name = "Long 2022"
+title = "RGB-D SLAM in Indoor Planar Environments with Multiple Large Dynamic Objects"
+authors = "Long, Rauch, Zhang, Ivan, Lam, Vijayakumar (Edinburgh)"
+year = 2022
+venue = "IEEE RA-L 2022"
+family = "geometry"
+sensors = "Depth camera (Azure Kinect), a camera motion prior"
+gpu = "Not stated"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/2203.02882"
+pdf = "2022 Long - RGB-D SLAM in Indoor Planar Environments with Multiple Large Dynamic Objects.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-18."
+goes_in = "A depth camera on a wheeled robot indoors, and a rough guess of the camera's motion. In the tests that guess is the true path with drift added on purpose, about 7 cm/s, not a real IMU or wheel odometry."
+trick = "Split the picture into flat surfaces (planes found in the depth picture) and small patches for the rest. Group planes that move together into rigid bodies. The motion guess says which body is the still background, even when it is not the largest. Moving planes are tracked as objects; moving patches are dropped."
+cost = "No timing given. Pictures are cut to 640 x 480, and the solver works at 320 x 240."
+breaks = "It assumes planes fill most of the scene. When one moving object hides another, it loses the hidden one and treats it as new when it reappears. Tested only indoors with boxes on wheels and a remote robot."
+viode = "Not tested on VIODE. On its own eight recordings: 3.4 to 10.3 cm with the drifting motion guess."
+lessons = [
+    "Planes are not always still. A box side or a truck side is a moving plane. It uses the motion guess to tell which planes are background. Our floor and ceiling are found with gravity and remembered, which is a different way to answer the same question.",
+    "Its motion guess is simulated drift on the true path. A real IMU's error behaves differently. Our own motion is the real thing, which matters when we compare.",
+]
+
+[[papers]]
+key = "lenz-scene-flow"
+name = "Lenz 2011"
+title = "Sparse Scene Flow Segmentation for Moving Object Detection in Urban Environments"
+authors = "Lenz, Ziegler, Geiger, Roser (Karlsruhe Institute of Technology)"
+year = 2011
+venue = "IEEE Intelligent Vehicles Symposium 2011"
+family = "geometry"
+sensors = "Two cameras on a car"
+gpu = "No"
+code = "Not looked for"
+code_link = ""
+link = "https://www.cvlibs.net/publications/Lenz2011IV.pdf"
+pdf = "2011 Lenz - Sparse Scene Flow Segmentation for Moving Object Detection in Urban Environments.pdf"
+read = "full"
+read_note = "All 7 pages, 2026-10-18."
+goes_in = "Two cameras on a car in city traffic. No trained model. A detector of moving objects for driver assistance, not a SLAM system."
+trick = "Follow each corner through up to 5 stereo pictures and work out how it moves in 3D. Link neighbouring corners in a mesh. Cut a link when the two corners' motions differ by more than a cut-off measured in standard deviations, since depth error grows with distance. The groups still linked are the objects. A ground plane found by random sampling, and a size limit, throw out still parts, because the car's own motion is not removed."
+cost = "Matlab on one core of an Intel Core2Duo, at least one picture a second."
+breaks = "Beyond about 50 m stereo depth is too noisy. Groups of people walking together come out as one object. Turning cars are lost by its tracker. Still things are flagged too, since it does not remove the car's own motion."
+viode = "Not tested on VIODE."
+lessons = [
+    "Grouping stereo corners by their 3D motion, with the cut-off in standard deviations and tracks over 5 pictures, was published in 2011. Our neighbour vote and our 5-picture test have this ancestor and must cite it.",
+    "It finds the ground plane to reject what stands still. We find the floor too, but use it the other way: as the surest still thing, the base of trust for our own motion.",
+    "It never removes the camera's own motion. We do, from the IMU and the floor and ceiling, which is what makes a still wall look still.",
+]
+
+[[papers]]
+key = "chen-stereo-superpixel"
+name = "Chen 2017"
+title = "Moving-Object Detection From Consecutive Stereo Pairs Using Slanted Plane Smoothing"
+authors = "Chen, Fan, Xie, Huang, Nüchter (Sun Yat-sen University, Würzburg)"
+year = 2017
+venue = "IEEE T-ITS 2017"
+family = "geometry"
+sensors = "Two cameras on a car"
+gpu = "Yes, one GTX 960, 20 pictures a second"
+code = "Not looked for"
+code_link = ""
+link = "https://doi.org/10.1109/TITS.2017.2680538"
+pdf = "2017 Chen - Moving-Object Detection From Consecutive Stereo Pairs Using Slanted Plane Smoothing.pdf"
+read = "partly"
+read_note = "Abstract, introduction, related work, the method in outline, and the conclusion, 2026-10-18. Its result tables did not come through as text."
+goes_in = "Two cameras on a car. No trained model. A detector of moving objects, not a SLAM system."
+trick = "Compute depth, cut the picture into superpixels (small patches of similar colour), and label the edge between two patches as same surface, fold, or depth jump. The car's own motion is fitted from corners by random sampling; corners that do not fit are moving. Patches are then merged along same-surface edges where their corners move together, so a whole car comes out, and its shadow on the road is split off."
+cost = "20 pictures a second on a GPU."
+breaks = "Its own motion comes from the picture alone, which assumes most corners are still. From the parts read, it is tested on KITTI and its own car recordings."
+viode = "Not tested on VIODE."
+lessons = [
+    "Depth pieces plus moving corners, merged into whole objects, without a model, exist for cars. Our depth pieces and corner cells are close kin.",
+    "It takes its own motion from the picture, which fails when a car fills the view. That is the case our IMU and floor and ceiling are for.",
+    "It treats a shadow as moving with its object and splits it onto the road. Abdullah's rule in D-31 agrees: a shadow is not still.",
+]
+
+[[papers]]
+key = "redbee"
+name = "REDBEE"
+title = "REDBEE: A Visual-Inertial Drone System for Real-Time Moving Object Detection"
+authors = "Huang, Chen, Yang, Cheng (UC Santa Barbara and others)"
+year = 2017
+venue = "arXiv 1712.09162 (2017)"
+family = "geometry"
+sensors = "One camera, IMU, on a drone"
+gpu = "No, a Snapdragon 801 phone chip, 16 pictures a second"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/1712.09162"
+pdf = "2017 Huang - REDBEE, A Visual-Inertial Drone System for Real-Time Moving Object Detection.pdf"
+read = "full"
+read_note = "All 7 pages, 2026-10-18."
+goes_in = "One camera and the IMU of a small drone, outdoors. No trained model. A detector of moving objects for surveillance, not a SLAM system."
+trick = "The background is two flat layers: the ground and a far front plane. The IMU gives the ground's motion in the picture (the ground's normal is up, and the height is known), and a filter blends that with the motion seen in the picture. What does not move with either layer, after background subtraction, is a moving object. A score from space, time, and the spread of flow directions removes waves and leaves."
+cost = "16 pictures a second on a phone chip on the drone."
+breaks = "Its own discussion asks how two flat layers behave indoors or in canyons. Only six clips of about 10 seconds each, scored by pixels, with no position error."
+viode = "Not tested on VIODE."
+lessons = [
+    "The ground found with the IMU's sense of up, on a drone, to tell moving from still, was published in 2017. Our floor layer of D-31 must cite it.",
+    "It uses the ground as background for detection. We use the floor and ceiling as the trusted base for our own motion, then feed SLAM. That use was not found.",
+    "It runs on a drone's own phone chip. Cost on a drone is a fair ground to compete on.",
+]
+
+[[papers]]
+key = "dai-point-correlations"
+name = "Dai 2020"
+title = "RGB-D SLAM in Dynamic Environments Using Point Correlations"
+authors = "Dai, Zhang, Li, Fang, Scherer"
+year = 2020
+venue = "IEEE TPAMI, per its listing (arXiv 1811.03217)"
+family = "geometry"
+sensors = "Depth camera"
+gpu = "Not checked"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/1811.03217"
+pdf = "2020 Dai - RGB-D SLAM in Dynamic Environments Using Point Correlations.pdf"
+read = "partly"
+read_note = "Abstract and introduction, 2026-10-18."
+goes_in = "A depth camera. No trained model."
+trick = "Link neighbouring map points in a mesh. Two points that keep the same distance over time move together; if not, the link is cut. The largest group left is taken as the still scene, and only it is used for the camera's motion."
+cost = "Its abstract says good real-time performance. Not checked in detail."
+breaks = "From the abstract: the largest group is assumed to be still. When a car fills the view, the car is the largest group."
+viode = "Not tested on VIODE. Tested on the TUM RGB-D recordings."
+lessons = [
+    "A third paper groups points by whether they keep their distances, without a model. The idea of linked neighbours is well worn.",
+    "Like Lenz and RD-VIO, it must decide which group is still. Largest group fails in our crowded pictures. We answer it from outside the picture: the IMU and the floor and ceiling.",
+]
+
+[[papers]]
+key = "jaimez-vo-sf"
+name = "Joint-VO-SF"
+title = "Fast Odometry and Scene Flow from RGB-D Cameras based on Geometric Clustering"
+authors = "Jaimez, Kerl, Gonzalez-Jimenez, Cremers"
+year = 2017
+venue = "ICRA 2017"
+family = "geometry"
+sensors = "Depth camera"
+gpu = "No, 80 ms a picture on a multi-core CPU"
+code = "Public, by its own words"
+code_link = ""
+link = "https://cvg.cit.tum.de/_media/spezial/bib/jaimez_et_al_vosf_2017.pdf"
+pdf = "2017 Jaimez - Fast Odometry and Scene Flow from RGB-D Cameras based on Geometric Clustering.pdf"
+read = "partly"
+read_note = "Abstract, introduction, and conclusion, 2026-10-18."
+goes_in = "A depth camera. No trained model."
+trick = "Cut the 3D points into clusters with K-means. Each cluster is one rigid piece, and each is labelled still or moving. The camera's motion is solved from the still clusters together with how each moving cluster moves."
+cost = "80 ms a picture on a CPU."
+breaks = "By its own words: K-means sometimes puts two objects in one cluster. The still/moving split assumes most of the scene is still."
+viode = "Not tested on VIODE."
+lessons = [
+    "Clusters of depth judged as a whole, in 2017, on a CPU. The two Long papers and StaticFusion build on it.",
+    "Its K-means clusters mix objects at contact points, as our depth pieces do when a car touches the floor (F-01, F-07).",
+]
+
+[[papers]]
+key = "staticfusion"
+name = "StaticFusion"
+title = "StaticFusion: Background Reconstruction for Dense RGB-D SLAM in Dynamic Environments"
+authors = "Scona, Jaimez, Petillot, Fallon, Cremers (Heriot-Watt, Edinburgh, TU Munich, Oxford)"
+year = 2018
+venue = "ICRA 2018"
+family = "geometry"
+sensors = "Depth camera"
+gpu = "Not checked"
+code = "Public"
+code_link = "https://github.com/raluca-scona/staticfusion"
+link = "https://ora.ox.ac.uk/objects/uuid:b06224b2-62dd-459f-bbf7-1352dbbb5dc8"
+pdf = "2018 Scona - StaticFusion, Background Reconstruction for Dense RGB-D SLAM in Dynamic Environments.pdf"
+read = "partly"
+read_note = "Abstract, introduction, and conclusion, 2026-10-18."
+goes_in = "A depth camera. No trained model."
+trick = "Solve the camera's motion together with a score per cluster: how likely it is still. Only still parts are added to the map, and the map of still things helps the next picture decide."
+cost = "30 ms a picture, by its own words."
+breaks = "By the two Long papers: it misses moving objects when they fill most of the view, because it assumes the still background is the largest part."
+viode = "Not tested on VIODE."
+lessons = [
+    "A map of what was still before is memory over time. Our stage 7 (memory over time) and our remembered floor have this ancestor.",
+    "Assuming the still part is the largest is the common weak point of this family. Every paper that fixes it does so with a motion guess from outside the picture.",
+]
+
+[[papers]]
+key = "dymslam"
+name = "DymSLAM"
+title = "DymSLAM: 4D Dynamic Scene Reconstruction Based on Geometrical Motion Segmentation"
+authors = "Wang, Luo, Zhang, Zhao, Yin, Wang, Su, Wang, Li"
+year = 2020
+venue = "IEEE RA-L 2020 (arXiv 2003.04569)"
+family = "geometry"
+sensors = "Two cameras"
+gpu = "Not checked"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/2003.04569"
+pdf = "2020 Wang - DymSLAM, 4D Dynamic Scene Reconstruction Based on Geometrical Motion Segmentation.pdf"
+read = "partly"
+read_note = "Abstract, introduction, and conclusion, 2026-10-18."
+goes_in = "Two cameras only. No trained model, no IMU."
+trick = "Fit several rigid motions to the tracked corners at once (multi-model fitting): one for the camera, one for each moving object. Corners of the camera's motion build the still map; the others build 3D models of the moving objects."
+cost = "Not real time, by its own words (a real-time version is future work)."
+breaks = "From the parts read: rigid objects only, and the camera's motion is the one shared by the most corners, as Long 2022 notes."
+viode = "Not tested on VIODE. Tested in a corridor over 25 m."
+lessons = [
+    "Stereo, no model, motion groups. Another stereo ancestor of deciding by group rather than by point.",
+    "It too picks the camera's motion from the picture's majority. In our crowded pictures the majority is the car.",
+]
+
+[[papers]]
+key = "ceiling-dso"
+name = "Ceiling-DSO"
+title = "An indoor DSO-based ceiling-vision odometry system for indoor industrial environments"
+authors = "Bougouffa, Seignez, Bouaziz, Gardes (Paris-Saclay, ez-Wheel)"
+year = 2024
+venue = "arXiv 2412.02950 (2024), extends an ICARCV 2022 paper"
+family = "geometry"
+sensors = "One upward-facing camera on a ground robot"
+gpu = "Not checked"
+code = "Not looked for"
+code_link = ""
+link = "https://arxiv.org/abs/2412.02950"
+pdf = "2024 Bougouffa - An indoor DSO-based ceiling-vision odometry system for indoor industrial environments.pdf"
+read = "partly"
+read_note = "Abstract, introduction, and conclusion, 2026-10-18."
+goes_in = "One camera looking straight up at the ceiling, on an industrial robot."
+trick = "Point the camera at the ceiling, which nobody moves, and run a standard odometry (DSO) on it. Moving people and forklifts are simply out of view."
+cost = "Tuned for real time; 15 pictures a second chosen as the balance, by its own words."
+breaks = "One camera, so no metric scale (their future work). It needs a camera of its own pointed up."
+viode = "Not tested on VIODE."
+lessons = [
+    "The ceiling as the still reference in a busy indoor space is an established idea for ground robots; this is the latest paper, and older ones are leads. In our parking lot the ceiling carries our own motion for the same reason.",
+    "What differs: our camera looks forward, not up, and the ceiling is only part of the view. We find it with gravity and remember it, and use it only to keep the IMU's motion true.",
+]
+
+[[papers]]
+key = "li-stereo-superpixel"
+name = "Li 2021"
+title = "Robust Stereo Visual SLAM for Dynamic Environments With Moving Object"
+authors = "Li, Liao, Huang, Song, Liu, Zeng (Guangxi University)"
+year = 2021
+venue = "IEEE Access, vol. 9 (2021)"
+family = "geometry"
+sensors = "Two cameras, on a wheeled ground vehicle"
+gpu = "No"
+code = "Not stated in the paper"
+code_link = ""
+link = "https://doi.org/10.1109/ACCESS.2021.3059866"
+pdf = "2021 Li - Robust Stereo Visual SLAM for Dynamic Environments With Moving Object.pdf"
+read = "full"
+read_note = "All 11 pages, 2026-10-19, fetched by Abdullah. Pages 6 to 10 also as pictures, for the result tables."
+goes_in = "Two cameras, no IMU, no trained model, on a slow wheeled vehicle (an AGV). Built into ORB-SLAM2."
+trick = "Track evenly spread corners from one picture to the next. Fit the two-picture geometry (the fundamental matrix) to all of them with RANSAC, so the camera's motion comes from what most of the picture does. A corner far from its epipolar line is called moving; the allowed distance grows with its disparity. Moving corners close in the picture and in disparity form one group, and a group of more than four is a moving object. Around it, cut the picture into superpixels, fit a disparity plane to each, and label each border as same surface, hinge, or occlusion. Search out from the moving corners to the nearest occlusion borders. The smallest rectangle around them is hidden: ORB-SLAM2 takes no corners there."
+cost = "CPU only, a 2014 laptop (Intel i5-4210H). The moving-region step takes 82.3 ms and the whole front end 134.9 ms, about 7.4 pictures a second, against 584.6 ms for DynaSLAM with a GPU."
+breaks = "By its own words: objects that move slowly or only in part are missed, and several constants are set by trial. When moving corners are many, the fitted geometry goes wrong and still things are called moving or missed. Tested on a ground vehicle with up to three people walking close, and on six KITTI drives where most cars are parked."
+viode = "Not tested on VIODE. On its own five indoor recordings, ATE RMSE 0.010 to 0.115 m against 0.457 to 1.016 m for ORB-SLAM2 with two cameras, close to DynaSLAM. On KITTI the gain is small (drive 01: 9.1 m against 10.4 m; drive 08: 3.1 against 3.6), single runs. Moving objects found: 203 of 238 on KITTI, with 27 false alarms."
+lessons = [
+    "This is the closest stereo paper to our Part 1: two cameras, no model, a two-picture test finds moving corners, and a whole region is kept out of ORB-SLAM. Deciding by region with stereo and no model is published since 2021. A reviewer will name it beside Long 2023.",
+    "Its weak point is the one we answer. It takes the camera's motion from what most of the picture does, has no IMU, and says itself that many moving corners break it. That is parking lot mid's crowd. Our own motion, from the IMU kept true by the floor and ceiling, is the difference to state, and the crowded pictures are where to show it.",
+    "Its region is a rectangle built from depth edges, with no model. That is a ready rival design for (B), better region shapes.",
+    "It hides only the moving cars and says this beats DynaSLAM, which hides every car, because parked cars hold useful corners. On our bench, hiding some still objects helped ORB-SLAM3 (test 2 beat the true labels). The two findings pull in opposite directions; that open question stays open.",
+]
+
+[[papers]]
+key = "dgo-vins"
+name = "DGO-VINS"
+title = "DGO-VINS: A Visual-Inertial SLAM for Dynamic Environments With Geometric Constraint and Adaptive State Optimization"
+authors = "Liu, Zhang, Lu, Li, Liu (Xidian University, Guangzhou)"
+year = 2025
+venue = "IEEE RA-L, vol. 10, no. 8 (2025)"
+family = "masks"
+sensors = "Depth camera (Azure Kinect), IMU, on a wheeled robot"
+gpu = "Yes, for the detector"
+code = "Not stated in the paper"
+code_link = ""
+link = "https://doi.org/10.1109/LRA.2025.3583611"
+pdf = "2025 Liu - DGO-VINS, A Visual-Inertial SLAM for Dynamic Environments With Geometric Constraint and Adaptive State Optimization.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-19, fetched by Abdullah. Pages 6 and 7 also as pictures, for the result tables and Fig. 6."
+goes_in = "A depth camera and an IMU, on a wheeled robot indoors. A trained detector (YOLOX) on a GPU. Built on VINS-Mono."
+trick = "The IMU predicts the camera's pose and where each tracked point should land. YOLOX draws boxes around things that can move. Points outside the boxes set the bar: the average of the top tenth of their epipolar distances. A point in a box is tested against every past picture in the sliding window, not only the last, and its largest distance counts; this catches a point that slides along its epipolar line between two pictures. A box is hidden whole when its moving points, plus a share of its lost points, pass a threshold. Points in boxes that are not clearly moving get a moving probability, updated over time by a Bayes filter that forgets, and the optimiser trusts each point less as that probability rises (an adaptive Cauchy loss)."
+cost = "Desktop Intel i7-11700 with a GTX 1660 SUPER. Per picture: detector 23.3 ms, optimisation 27.2 ms, the moving-point test 0.16 ms."
+breaks = "No limits named by the authors. Tested only indoors on a ground robot: OpenLORIS-Scene and two rooms of its own. It needs a depth camera and a detector trained on known classes; an object the detector does not know is left to the point test alone. On OpenLORIS the error counts only the stretches each system tracked."
+viode = "Not tested on VIODE. On OpenLORIS market (crowds): 0.889 m against 2.333 m for ORB-SLAM3 and 1.540 m for Dynamic-VINS. On its own office1, with moving rigid objects: 0.063 m against 2.202 m for ORB-SLAM3."
+lessons = [
+    "Our file had the first author wrong: it is Xiaotao Liu (Xidian University), not Long. It is not one of the Long papers.",
+    "It belongs to the learned-mask family: its boxes come from a trained detector on a GPU, and it needs a depth camera. It does not touch our claim of no trained model, two cameras, and a drone.",
+    "It tests a point against several past pictures, not one pair. Our 5-picture test also looks past one pair, but differently: it follows corners through 5 pictures and tests the first against the last once. Cite it beside our 5-picture test.",
+    "Its bar for moving is set in each picture from the still background, not fixed by hand. Li 2021 names hand-set constants as its own weakness. If our fixed bar fails on other flights, this is a known fix to try.",
+    "It reports ORB-SLAM3 with an IMU on OpenLORIS-Scene, the real-image dataset on our leads list. If we run there, its market numbers are a reference, with the caveat that they count only tracked stretches.",
+]
+
+[[papers]]
+key = "orb-slam2"
+name = "ORB-SLAM2"
+title = "ORB-SLAM2: an Open-Source SLAM System for Monocular, Stereo and RGB-D Cameras"
+authors = "Mur-Artal, Tardós (Universidad de Zaragoza)"
+year = 2017
+venue = "IEEE T-RO 2017"
+family = "baseline"
+sensors = "One camera, two cameras, or a depth camera. No IMU"
+gpu = "No"
+code = "Yes"
+code_link = "https://github.com/raulmur/ORB_SLAM2"
+link = "https://arxiv.org/abs/1610.06475"
+pdf = "2017 Mur-Artal - ORB-SLAM2, an Open-Source SLAM System for Monocular, Stereo and RGB-D Cameras.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-25, for its KITTI numbers."
+goes_in = "Two cameras, a depth camera, or one camera. No IMU. ORB-SLAM3 grew from it, and DynaSLAM and Li 2021 are built on it."
+trick = "Each corner found in the left picture is matched in the right one, so it gets a depth from a single stereo pair and no start-up motion is needed. A corner is close if its depth is under 40 times the distance between the cameras, and far otherwise. Close corners give position, rotation and scale. Far corners give rotation well but little on position. A new keyframe is made when fewer than 100 close corners are tracked and at least 70 new ones could be made. Loops are closed, then the whole map is optimised again in a separate thread."
+cost = "CPU only, a desktop Intel i7-4790. On KITTI drive 07, tracking takes about 49 ms a picture, inside the 100 ms between KITTI's pictures."
+breaks = "By its own words: drive 01, the only highway among KITTI's eleven drives with a true path, is the hardest for position, because at speed and 10 pictures a second few close corners can be tracked. The loop at the very end of drive 09 is not detected. On EuRoC it loses track in parts of V2_03_difficult from motion blur, and the authors point to an IMU for that. It assumes a still world; moving objects are not discussed."
+viode = "Not tested on VIODE. On KITTI, Table I, two cameras, median of 5 runs, ATE on drives 00 to 10: 1.3, 10.4, 5.7, 0.6, 0.2, 0.8, 0.8, 0.5, 3.6, 3.2, 1.0 m. Drift on drive 01: 1.39 percent and 0.21 degrees per 100 m. On EuRoC MH_01_easy: 0.035 m, two cameras, no IMU."
+lessons = [
+    "This is the source of the 10.4 m on KITTI drive 01 that DynaSLAM and Li 2021 set their numbers beside. It is ORB-SLAM2 with two cameras and no IMU. Our KITTI run is ORB-SLAM3 with two cameras only (D-36), so this is a reference point, not a number measured here.",
+    "Drive 01 is the hardest KITTI drive for position by its authors' own words, and DynaSLAM says every vehicle on it moves. Few close corners and moving cars meet on the same drive. It is also where an IMU has the most to add.",
+    "ATE and drift can rank systems differently. On drive 01 Stereo LSD-SLAM has the lower ATE (9.0 against 10.4 m) but the higher drift (2.36 against 1.39 percent). DynaSLAM shows the same split on drive 01. When we report KITTI, report both.",
+    "A close corner is one under 40 camera spacings away. Our bench sets this cut-off (Stereo.ThDepth) to 60 for VIODE and 35 for KITTI. With VIODE's 5 cm spacing, 60 spacings is about 3 m. With KITTI's 54 cm, 35 is about 19 m. ORB-SLAM3 reads it the same way with its older settings layout: its log turned 35 into 18.8 m on 2026-10-30. With the new layout, which our files use, its log prints only 35, so that path is not checked in its code.",
+    "Its keyframe rule counts close corners, so the close cut-off changes how often keyframes are made. F-19 found the keyframe count moving with the error between sessions. This is one input to look at there, not tested.",
+]
+
+[[papers]]
+key = "ts-vins"
+name = "TS-VINS"
+title = "TS-VINS: A Novel Visual-Inertial SLAM With Two-Stage Approach for Low-Texture Dynamic Environments"
+authors = "Xing, Yuan, Wang, Nie, Xu, Song, Sheng (Shandong University, Oklahoma State University)"
+year = 2025
+venue = "IEEE TIM, vol. 74 (2025)"
+family = "geometry"
+sensors = "Two cameras, IMU"
+gpu = "No"
+code = "Not stated in the paper"
+code_link = ""
+link = "https://doi.org/10.1109/TIM.2025.3595250"
+pdf = "2025 Xing - TS-VINS, A Novel Visual-Inertial SLAM With Two-Stage Approach for Low-Texture Dynamic Environments.pdf"
+read = "full"
+read_note = "All 15 pages, 2026-10-25, fetched by Abdullah. Pages 7 to 10, 12 and 13 also as pictures, for the result tables."
+goes_in = "Two cameras and an IMU. No trained model. Tested on VIODE, KITTI, and a wheeled robot with a RealSense D455. Its ablation measures its gains against VINS-Fusion; the text does not name the system it is built on."
+trick = "Two parts. For plain scenes, corners are found evenly over a grid, and a corner is dropped as mistracked when its position relative to its neighbours in the same grid cell changes more than the cell's average. For moving things, two tests in a row. First, the two-picture geometry (the fundamental matrix) is fitted to all corners, and a corner more than 1.5 px from its epipolar line is moving. Second, a corner that passes is tested on how far it moved in the picture, against a bar set from the camera's own speed by the IMU, with a safety factor. The second test catches objects that slide along the epipolar line."
+cost = "Per picture on OpenLORIS cafe1-1: tracking 6.4 ms, the moving-point test 0.9 ms, optimisation 20.8 ms. The computer used for this is not stated in the text; its robot carries an NVIDIA AGX Xavier."
+breaks = "By its own words: when the camera turns, the second test cannot tell moving from still, and only the first is left. Corners that move along the camera's own line of sight are left for future work. Not said by the paper: its first test takes the camera's motion from what most of the picture does, so a car that fills the view can pass as background, as Li 2021 says of itself. Its text claims a 4.1 m gain on KITTI drive 01, but its own Table III shows 8.9 against 9.46 to 10.10 m, a gain of 0.6 to 1.2 m. It does not say whether the IMU was used on KITTI, whose odometry download has none."
+viode = "Two cameras and IMU, Table I: parking lot 0.061, 0.035, 0.045, 0.052 m. City by day 0.143, 0.093, 0.105, 0.123 m. City by night 0.147, 0.134, 0.178, 0.121 m. Runs per flight not stated. On KITTI, Table III, ATE on drives 00 to 10: 1.25, 8.9, 3.24, 0.59, 0.18, 0.73, 0.73, 0.49, 3.50, 1.60, 1.03 m. Its own ORB-SLAM2 row reads 9.60 m on drive 01, not the 10.4 printed in the ORB-SLAM2 paper."
+lessons = [
+    "The closest rival in our own family: two cameras, an IMU, no trained model, scored on VIODE. It judges corners one by one, not regions, and its first test takes the camera's motion from the picture's majority. Our claim (regions, our own motion kept true by the floor and ceiling, a filter in front of an unchanged ORB-SLAM3) still stands. A reviewer will name it beside Long 2023 and Li 2021.",
+    "Its 0.045 m on parking lot mid is the lowest printed for that flight in any paper on file; on high, DynaVINS's own 0.042 m is lower than its 0.052. Both are far below what our bench measures (ORB-SLAM3 alone 0.364 to 0.456 m on mid, our method 0.159 to 0.242 m). Printed numbers cannot be compared across papers, and no code is named. The gap cannot be judged until its method is rebuilt or run here.",
+    "A large part of its parking-lot gain is not about moving cars. On parking lot none, with no moving cars, it scores 0.061 m against 0.121 for VINS-Fusion. Its ablation (Table IV) switches each part off. On parking lot mid the tracking fixes alone give 0.079 m and the moving-point test alone 0.062 m, against 0.212 for VINS-Fusion and 0.045 with both. The moving-point test alone also helps with no cars (0.091 m), so it drops badly tracked still corners too. Its text says the version without the tracking fixes is the worse one on the parking lot; its own table shows the opposite (0.079 against 0.085 m on average).",
+    "Plain walls alone do not hurt our ORB-SLAM3 much: it measures 0.069 m on parking lot none here. A possible reading for why the parking lot hurts and the city does not: where the still background has few good corners, the cars hold a larger share of the corners SLAM uses. Not tested.",
+    "Its ORB-SLAM3 row fails on parking lot mid and high and reads 0.148 m on none, where ours measures 0.069 m and never fails. Its VINS-Fusion parking-lot row matches DynaVINS++'s printed numbers on three of four flights, and its DynaVINS row matches DynaVINS's own on three of four. Some rows look carried over from earlier papers rather than run.",
+    "An epipolar test alone misses motion along the epipolar line; a second test on size catches it. DFF-VIO also pairs a direction test with a size test. A test on 3D positions from stereo, as in our method, sees that motion directly.",
+]
+
+[[papers]]
+key = "cd-slam"
+name = "CD-SLAM"
+title = "CD-SLAM: A Real-Time Stereo Visual-Inertial SLAM for Complex Dynamic Environments With Semantic and Geometric Information"
+authors = "Wen, Tao, Liu, Babiarz, Yu (Yanshan University, Silesian University of Technology, Carleton University)"
+year = 2024
+venue = "IEEE TIM, vol. 73 (2024)"
+family = "masks"
+sensors = "Two cameras, IMU"
+gpu = "Yes, for the detector (a laptop RTX 3060)"
+code = "Not stated in the paper"
+code_link = ""
+link = "https://doi.org/10.1109/TIM.2024.3396858"
+pdf = "2024 Wen - CD-SLAM, A Real-Time Stereo Visual-Inertial SLAM for Complex Dynamic Environments With Semantic and Geometric Information.pdf"
+read = "full"
+read_note = "All 8 pages, 2026-10-25, fetched by Abdullah. Pages 6 to 8 also as pictures, for the result tables."
+goes_in = "Two cameras and an IMU. Built on ORB-SLAM3. A trained detector, YOLOv5 on COCO, marks 12 kinds of things that can move, such as people, cars and buses, in a thread of its own."
+trick = "The detector draws boxes around things that can move. Corners outside the boxes are trusted. For corners inside a box it asks whether the thing actually moves: stereo depth gives each corner a 3D position in two pictures in a row, and the difference is its scene flow. A corner's speed is averaged over the frames it is tracked. It is moving if that speed passes (1 + 1/depth) times the average speed of the still corners. So a parked car keeps its corners. The IMU gives the motion prediction ORB-SLAM3 already uses."
+cost = "A laptop with an Intel i7-12700H and an RTX 3060. Tracking takes 63 to 67 ms a picture on the VIODE high flights, against 38 to 41 ms for ORB-SLAM3 and 200 to 217 ms for DynaVINS."
+breaks = "By its own words: it works only with two cameras. Not said by the paper: a moving thing outside the detector's 12 kinds is never tested, and its speed cut-off shrinks as depth grows while stereo depth gets less exact with distance. Tested on VIODE only, with no real recording. Search summaries that named KITTI and NCLT for it were wrong."
+viode = "Two cameras and IMU, Table I: parking lot 0.252, 0.256, 0.256, 0.255 m. City by day 0.255, 0.242, 0.251, 0.236 m. City by night 0.668, 0.489, 0.408, 0.629 m. Its ORB-SLAM3 row, mode not stated: parking lot 0.260, 0.227, 0.259, 0.446 m; city by day 0.420, 0.649, 0.410, 1.613 m. Runs per flight not stated."
+lessons = [
+    "It asks our question, does this car move, with stereo scene flow, but only inside boxes from a trained detector. It belongs to the learned-mask family and does not touch our claim of no trained model.",
+    "Its speed cut-off shrinks with depth. Stereo depth gets less exact with distance, so a far still corner is more likely to be called moving. Dynam-SLAM and VINS-Mah widen the allowance with distance instead, which is the right direction.",
+    "Hiding by label alone fails when cars fill the view. Its detector-only version reaches 2.672 m on parking lot mid and fails on high. DynaSLAM and DFF-VIO's drop-only version fail the same way. Keeping the still corners on parked cars is what rescues it.",
+    "Its numbers sit near 0.25 m on every parking-lot and city-by-day flight, even with no cars, where ORB-SLAM3 measures 0.069 and 0.053 m here. Its own ORB-SLAM3 row is 1.5 to 27 times ours on seven of the eight flights we share, and lower only on parking lot mid (0.259 against 0.364 m). Its setup differs from ours in ways it does not state (mode, runs, alignment). Another case for running rivals on our bench.",
+]
+
+[[papers]]
+key = "kys-slam"
+name = "KYS-SLAM"
+title = "Know-Your-Scene (KYS)-SLAM: Hierarchical Semantic-Motion Priors for Feature Matching in Stereo Visual SLAM"
+authors = "Chatterjee, Lu, Sun, Bhandarkar (University of Georgia)"
+year = 2026
+venue = "arXiv 2609.27509, September 2026 (preprint)"
+family = "masks"
+sensors = "Two cameras. No IMU"
+gpu = "Yes"
+code = "No"
+code_link = ""
+link = "https://arxiv.org/abs/2609.27509"
+pdf = "2026 Chatterjee - Know-Your-Scene (KYS)-SLAM, Hierarchical Semantic-Motion Priors for Feature Matching in Stereo Visual SLAM.pdf"
+read = "partly"
+read_note = "Abstract, introduction, setup, Table 1 (KITTI), the runtime paragraph and its remarks on drive 01, 2026-10-30, for its ORB-SLAM3 number on KITTI drive 01. No code link in the paper."
+goes_in = "Two cameras, no IMU. Built on ORB-SLAM3, whose tracking, mapping and loop closing stay unchanged. Trained models give each picture its class labels (Mask2Former), object outlines, and optical flow (UniMatch)."
+trick = "It does not drop corners on things that may move. It makes their matches cost more: a match between corners of different classes, different objects, or very different size costs more, and a corner on a segment that moves against the camera's own motion (fitted to the background's flow) costs more again. The matches can still happen, so the map keeps their support."
+cost = "A desktop with an NVIDIA RTX A6000. The trained models run offline, about 1.7 s a picture. Inside ORB-SLAM3 the extra matching costs 6.8 to 8.2 ms a picture, and tracking runs at 28 to 31 pictures a second. As a whole it is not real-time, by its own words."
+breaks = "By its own words: its motion part does worse than its own base on drives 00 and 01; on 01, the highway, large depths and few near structures spoil the disparity its motion fit uses. Not said by the paper: a preprint, not yet reviewed; the labels and flow are computed offline."
+viode = "Not tested on VIODE. On KITTI, Table 1, two cameras, ATE with evo after SE(3) alignment, mean of 3 runs. ORB-SLAM3, the only system the authors ran again on their own hardware: 1.27, 13.11, 5.68, 1.30, 0.25, 0.99, 0.92, 0.47, 3.72, 1.87, 1.32 m on drives 00 to 10. KYS-SLAM 11.20 m on 01. The other rows are copied from their papers (ORB-SLAM2 10.40 m on 01)."
+lessons = [
+    "An outside measurement of ORB-SLAM3 on two cameras on drive 01: 13.11 m, mean of 3 runs, against ORB-SLAM2's printed 10.4. Ours is 14.78 m, median of 10. So most of our gap to ORB-SLAM2 is the system, not our bench (D-42). Ours still sits about 1.7 m higher; our best run is 13.99 m.",
+    "ORB-SLAM3 is not better than ORB-SLAM2 on every KITTI drive: worse on 01 and 03, better on 09, where ORB-SLAM2 misses the closing loop. A newer base does not mean a lower number on every drive.",
+    "A middle way between keeping and hiding: corners on moving things stay, but their matches cost more. It rests on trained models (class labels, outlines, flow), so it belongs to the learned family and does not touch our claim of no trained model.",
+]
+
+[[papers]]
+key = "jetson-orb-slam3"
+name = "Jetson-ORB-SLAM3"
+title = "Jetson-ORB-SLAM3: Accuracy-Preserving GPU Implementation for Edge Computing Devices"
+authors = "Roy, Yadav, Jain (IIT Jodhpur)"
+year = 2026
+venue = "arXiv 2608.17874, August 2026 (preprint)"
+family = "baseline"
+sensors = "One or two cameras, with or without an IMU"
+gpu = "Yes"
+code = "Yes"
+code_link = "https://github.com/IITJ-CLARITY-Lab/Jetson-ORB-SLAM3"
+link = "https://arxiv.org/abs/2608.17874"
+pdf = "2026 Roy - Jetson-ORB-SLAM3, Accuracy-Preserving GPU Implementation for Edge Computing Devices.pdf"
+read = "partly"
+read_note = "First page, setup (4.2), and KITTI (4.3.3) with Table 4, 2026-10-30, for ORB-SLAM3's drift on KITTI drive 01."
+goes_in = "ORB-SLAM3 itself, with its front end moved to the GPU of an NVIDIA Jetson Orin Nano."
+trick = "The picture pyramid, the FAST corners and the ORB descriptors run on the GPU; tracking's optimisation, the map and loop closing stay ORB-SLAM3's. Place recognition uses a trained model (CosPlace) compiled with TensorRT, 2.2 ms a query. The claim is the CPU version's accuracy, at a higher rate."
+cost = "A Jetson Orin Nano. 32 pictures a second on average over EuRoC with one camera and the IMU."
+breaks = "By its own words: ORB-SLAM3 as published cannot run KITTI's straightened stereo without a patch to its settings printer; the ORB-SLAM3 paper prints no KITTI results; drives 01 (a highway with little texture) and 08 miss 1 percent drift, as ORB-SLAM2 does. Not said by the paper: KITTI is one run per drive."
+viode = "Not tested on VIODE. On KITTI, Table 4, two cameras, one run per drive on the Orin Nano. Drive 01: drift 1.64 percent and 0.28 degrees per 100 m and ATE 13.15 m for their GPU version; drift 1.65 percent with ORB-SLAM3's own CPU front end (position drift only). ORB-SLAM2 as printed: 1.39 percent, 0.21, 10.4 m. Mean drift over 00 to 10: 0.80 percent against 0.73."
+lessons = [
+    "A second outside measurement of ORB-SLAM3 on drive 01: 1.65 percent drift and about 13.2 m ATE, one run. Ours: 1.78 percent and 14.78 m, median of 10, and 0.25 degrees per 100 m against their 0.28. With KYS-SLAM's 13.11 m, two groups find ORB-SLAM3 well above ORB-SLAM2's 10.4 m on this drive (D-42).",
+    "It hit the crash we hit on 2026-10-30: ORB-SLAM3's own 'Rectified' KITTI settings file does not run on the published code. We used the older settings file ORB-SLAM3 ships; they patched the code.",
+    "It says the ORB-SLAM3 paper prints no KITTI numbers. Checked in our copy: KITTI is not mentioned. Every ORB-SLAM3 number on KITTI comes from someone else's run.",
+]
+
+[[lessons]]
+title = "The IMU as the judge of motion is already taken"
+detail = "Six papers test each point against the pose predicted by the IMU. Our gate cannot claim this as its idea. It has to differ in where it acts, on what, and with which extra signal."
+sources = ["dynam-slam", "dynavins", "dynavins-pp", "rd-vio", "dff-vio", "vins-mah"]
+
+[[lessons]]
+title = "Points are judged one by one, or objects are hidden whole. Almost nobody does both lightly"
+detail = "The geometry family tests motion but sees only single points. Dynam-SLAM reports the price: still points near a moving outline get called moving. The mask family sees whole objects but mostly does not test motion. The two papers that join them need a depth camera or a large model. A light motion test on regions, with two cameras and an IMU, is the open middle."
+sources = ["dynam-slam", "dynavins-pp", "stag-vio", "samslam", "dynaslam"]
+
+[[lessons]]
+title = "Stereo depth tested against the IMU is taken too"
+detail = "With one camera, an object moving along the camera's own direction of travel looks still. Two cameras measure depth and remove that blind spot. Dynam-SLAM already uses this: it compares where stereo puts a point with where the IMU says it should be. So the test we first sketched is published. What that paper did not do: run on VIODE, run on a UAV, handle far objects with cameras 5 cm apart, or decide by region."
+sources = ["dynam-slam", "rd-vio", "dynavins", "vins-mah"]
+
+[[lessons]]
+title = "A steady decision beats a sharp one, but trust must be able to fall at once"
+detail = "Flicker in the mask hurt more than mask quality. Memory of a point's past keeps still points through a sharp turn. The same memory fails when a parked object starts to move. So: remember, raise trust slowly, drop it fast."
+sources = ["stag-vio", "dynavins", "dynavins-pp", "rd-vio"]
+
+[[lessons]]
+title = "Set the cut-off in standard deviations, not in pixels or metres"
+detail = "Fixed cut-offs were tuned on one dataset and broke on the next. The newer papers scale the cut-off by how uncertain the measurement is right now. Stereo depth has a known uncertainty that grows with distance, so this suits us."
+sources = ["dynam-slam", "vins-mah", "dynavins-pp", "rd-vio", "dynaslam"]
+
+[[lessons]]
+title = "If you hide points, make sure enough good ones remain"
+detail = "Dropping points with no refill was the worst variant in one paper and a cause of failure in another. Two papers keep the moving points and use them. A few well-spread still points are enough. The wrong calls do the damage, not the dropping."
+sources = ["dff-vio", "dynam-slam", "stag-vio", "dynaslam", "rp-vio"]
+
+[[lessons]]
+title = "Guard the border of every mask"
+detail = "Points on the edge of a moving object are the ones that leak. One paper grows its masks, one shrinks the kept regions, one throws away border points. Painting over a region in the picture also creates false corners at the cut."
+sources = ["stag-vio", "rp-vio", "dynaslam"]
+
+[[lessons]]
+title = "VIODE is kind to IMU methods and silent on three hard cases"
+detail = "Its IMU has no rotor vibration and its pictures have no motion blur. Two papers name vibration as the thing that breaks an IMU-based test. It has one or two parked cars per place, no object that starts to move in view, and no moving car during start-up. A method shown on VIODE alone proves little. One rival does well there and fails on real recordings."
+sources = ["viode", "vins-mah", "dynavins-pp", "rp-vio", "dff-vio", "dynam-slam"]
+
+[[lessons]]
+title = "Printed numbers cannot be compared across papers"
+detail = "The same system is printed at 0.042 m and at 0.148 m on the same flight in two papers by the same authors. The very large ORB-SLAM3 errors in rival tables are one-camera numbers. Only systems run on our bench, with the same settings, can be compared."
+sources = ["dynavins", "dynavins-pp", "stag-vio", "vins-mah"]
+
+[[lessons]]
+title = "The 5 cm camera spacing limits what stereo depth can do"
+detail = "By our own arithmetic a point 10 m away shifts about 2 pixels between VIODE's two pictures. A depth test is strong up close and weak far away. Near cars are also the ones that do the most harm, so the test is strong where it matters."
+sources = ["viode", "orb-slam3"]
+
+[[lessons]]
+title = "Hiding moving cars with the true labels has been tried, with one camera"
+detail = "It removed almost all of the harm. Our oracle run with two cameras on ORB-SLAM3 is a new measurement and still worth doing, since it sets the ceiling for any mask on our bench. It is not a contribution by itself."
+sources = ["viode", "rp-vio"]
+
+[[lessons]]
+title = "Cost is a ground we can compete on"
+detail = "The learned rival needs a desktop RTX 4090D. The geometry rivals run on a CPU, a phone, or a Jetson Orin NX. The target for our gate is a CPU, or at most an Orin NX class computer."
+sources = ["stag-vio", "dynaslam", "vins-mah", "rd-vio", "okvis2-x"]
+
+# Papers named by the ones above and not read yet. A lead is not a source until its PDF is opened.
+
+[[lessons]]
+title = "Deciding by region without a model is not new"
+detail = "Grouping points or patches and judging the group, with no trained model, goes back at least to 2011: stereo on cars (Lenz, Chen) and in a corridor (DymSLAM), depth cameras indoors (Joint-VO-SF, StaticFusion, Dai, FlowFusion, the two Long papers). DynaSLAM grows a region in depth from a point that moved. Li 2021, read 2026-10-19, does it inside a stereo SLAM: moving corners, superpixels split by depth edges, a hidden rectangle. Our Part 1 cannot claim the region idea itself. Found in the novelty check of 2026-10-18."
+sources = ["lenz-scene-flow", "chen-stereo-superpixel", "dymslam", "jaimez-vo-sf", "staticfusion", "dai-point-correlations", "flowfusion", "dynaslam", "long-rgbdi-occlusion", "li-stereo-superpixel"]
+
+[[lessons]]
+title = "Most of them take the largest group as still. The fix, a motion from outside the picture, is taken too"
+detail = "Lenz, Chen, Dai, DymSLAM, Joint-VO-SF, StaticFusion, and Li 2021 all take the camera's motion from what most of the picture does, which fails when a car fills the view; Li 2021 says so of itself. The two Long papers fix it with a motion guess from outside the picture, and Long 2023 does it with an IMU and a moving-or-still score per region. It is the closest paper to ours: a depth camera, a wheeled robot indoors, a new optimiser inside ORB-SLAM3, and by its own words it fails outdoors."
+sources = ["long-rgbdi-occlusion", "long-planar-dynamic", "staticfusion", "dai-point-correlations", "dymslam", "chen-stereo-superpixel"]
+
+[[lessons]]
+title = "Trusting what is surely still is taken: planes, the ground, the ceiling"
+detail = "RP-VIO keeps only points on planes. REDBEE finds the ground with the IMU's sense of up, on a drone, as background for detection. Lenz finds the ground plane. Ceiling-vision robots look up because nobody moves the ceiling. Our floor and ceiling of D-31 must cite all four. Not found: a floor and ceiling found once with gravity, remembered, and used as the base of trust that keeps an IMU motion true, for a forward-looking stereo camera on a drone."
+sources = ["rp-vio", "redbee", "lenz-scene-flow", "ceiling-dso", "long-planar-dynamic"]
+
+[[lessons]]
+title = "What is left for us is the combination and the setting"
+detail = "No paper found (search of 2026-10-18, 28 papers on file) decides by region for a drone with two cameras 5 cm apart and an IMU, with no trained model, from its own motion kept true by a gravity-found floor and ceiling, as a filter in front of an unchanged SLAM, measured on VIODE. Each piece has an ancestor; the whole does not. The paper must say so plainly and cite the ancestors. Its weight rests on the measurements: VIODE with our own motion, the case where cars fill the view, and cost."
+sources = ["long-rgbdi-occlusion", "dynam-slam", "lenz-scene-flow", "redbee", "rp-vio", "flowfusion"]
+
+[[leads]]
+name = "MAC-VO"
+cite = "Qiu, Chen, Zhang, Wang, Scherer. MAC-VO: Metrics-aware covariance for learning-based stereo visual odometry. ICRA 2025. arXiv 2409.09479."
+why = "A learned model that gives the uncertainty of stereo scene flow. The learned version of the same signal, if we ever need the model step."
+state = "PDF saved as 2025 Qiu - MAC-VO, Metrics-aware Covariance for Learning-based Stereo Visual Odometry.pdf. Not read."
+
+[[leads]]
+name = "DynaSLAM II"
+cite = "Bescos, Campos, Tardós, Neira. DynaSLAM II: Tightly-coupled multi-object tracking and SLAM. IEEE RA-L, 2021."
+why = "Tracks the moving objects and uses them. The other road: use moving points, do not hide them."
+state = "PDF saved as 2021 Bescos - DynaSLAM II, Tightly-Coupled Multi-Object Tracking and SLAM.pdf (arXiv 2010.07820). Tables I and II read 2026-10-31, for the S6 drive choice: two cameras, camera ATE on KITTI tracking sequences and on seven raw drives, beside ORB-SLAM2 and DynaSLAM. Raw 2011_10_03_drive_0047 is tracking 0020 (same 837 pictures, same first GPS record, checked 2026-10-31); there ORB-SLAM2 reads 20.49 m (raw table) and 16.80 m (tracking table), DynaSLAM 2.87 and 1.10, DynaSLAM II 3.03 and 1.36. Raw 2011_09_26_drive_0014 is tracking 0004: ORB-SLAM2 0.50 and 1.44, DynaSLAM 0.60 and 1.52. The same footage gets different numbers in its two tables; why is not said in the parts read. Rest not read."
+
+[[leads]]
+name = "Recent Advances in UAV-Based SLAM: A Survey"
+cite = "From the ChatGPT session of 2026-10-10. Authors and venue not confirmed."
+why = "A survey for the UAV side of the field."
+state = "Not on arXiv under that title. To be searched elsewhere."
+
+[[leads]]
+name = "Basalt"
+cite = "Usenko, Demmel, Schubert, Stückler, Cremers. Visual-inertial mapping with non-linear factor recovery. IEEE RA-L, 2020."
+why = "A baseline candidate in decision D-06. ORB-SLAM3's paper names it as the only system close to its stereo and IMU accuracy."
+state = "Not looked for yet."
+
+[[leads]]
+name = "OpenLORIS-Scene"
+cite = "Shi et al. Are We Ready for Service Robots? The OpenLORIS-Scene Datasets for Lifelong SLAM. ICRA 2020."
+why = "Real recordings with a RealSense T265 (two fisheye cameras and an IMU) and a D435i, with real people moving in a market, a café, and offices, and a true path. The closest real-image check for our method that needs no hardware (D-29). A wheeled robot, not a drone. Found by search on 2026-10-16."
+state = "Not downloaded. Access may need registration."
+
+[[leads]]
+name = "Oxford Multimotion"
+cite = "Judd, Gammell. The Oxford Multimotion Dataset: Multiple SE(3) Motions with Ground Truth. IEEE RA-L, 2019. arXiv 1901.01445."
+why = "Stereo, a RealSense D435, and an IMU in a motion-capture room, with the true motion of the camera and of every moving object. Could score our moving/still answers object by object. Lab scenes, not streets."
+state = "Not downloaded."
+
+[[leads]]
+name = "InCrowd-VI"
+cite = "InCrowd-VI: A Realistic Visual-Inertial Dataset for Evaluating SLAM in Indoor Pedestrian-Rich Spaces for Human Navigation. Sensors 24(24), 8164, 2024. arXiv 2411.14358."
+why = "Real stereo and IMU from head-worn glasses in dense indoor crowds. Its Table 1 (shared by Abdullah on 2026-10-16) compares 13 datasets and shows no real drone dataset with many moving objects: the gap noted for a later dataset paper."
+state = "Not downloaded. Only its Table 1 seen, as a screenshot."
+
+[[leads]]
+name = "KAIST VIO (VIO on NVIDIA Jetson)"
+cite = "Jeon, Jung, Myung. Run Your Visual-Inertial Odometry on NVIDIA Jetson: Benchmark Tests on a Micro Aerial Vehicle. IEEE RA-L, 2021. arXiv 2103.01655."
+why = "A RealSense D435i's infrared pair and IMU on a real drone, with motion capture. The camera suggested for a handheld rig. No moving objects mentioned, so a real-drone check like EuRoC, and a reference for the cost of VIO on a Jetson."
+state = "Not downloaded."
+[[leads]]
+name = "RigidFusion"
+cite = "Long, Rauch, Zhang, Ivan, Vijayakumar. RigidFusion: Robot localisation and mapping in environments with large dynamic rigid objects. IEEE RA-L, 2021."
+why = "The first of the Long papers: a wheel-odometry motion guess lets the camera track while one large rigid object fills the view. Cited by both Long papers on file."
+state = "Not looked for."
+
+[[leads]]
+name = "Ground plane for the blind (Leung 2014)"
+cite = "Leung et al. Visual Navigation Aid for the Blind in Dynamic Environments. CVPR Workshops, 2014. Authors to confirm on the paper."
+why = "From search results: a head-worn stereo camera finds the ground plane first and splits the motion into the ground's motion and the rest, among moving people. A possible ancestor for D-31's floor."
+state = "Not downloaded. Should be open access on the CVF site."
+
+[[leads]]
+name = "Ceiling vision in crowds"
+cite = "Ceiling vision-based active SLAM framework for dynamic and wide-open environments. POSTECH, about 2016. Authors and venue to confirm."
+why = "From search results: ceiling vision for lobbies and stations with many people. An ancestor for the ceiling as the still reference, older than Ceiling-DSO."
+state = "Not downloaded. Likely paywalled."
+
+[[leads]]
+name = "Construction-site stereo SLAM (Bao 2021)"
+cite = "Bao, Komatsu, Miyagusuku, Chino, Yamashita, Asama. Stereo Camera Visual SLAM with Hierarchical Masking and Motion-state Classification at Outdoor Construction Sites Containing Large Dynamic Objects. Advanced Robotics, 2021. arXiv 2101.06563."
+why = "Stereo SLAM where large machines fill the view, from semantic labels plus object-level geometry, no IMU. The same hard case as ours on the ground, outdoors."
+state = "Abstract only. Free on arXiv, not downloaded."
+
+[[leads]]
+name = "OCD SLAM (2026)"
+cite = "Dhali, Dasgupta. A Stereo Visual SLAM System Using Object-Level Motion Estimation and Geometric Filtering Based on Cross Disparity. arXiv 2607.02005, July 2026."
+why = "The newest stereo dynamic SLAM found: a per-point check across the two cameras and time, plus a trained 3D detector. KITTI only, no IMU. Not our family, but the field is active this year."
+state = "Abstract only. Not downloaded."
+
+[[leads]]
+name = "Newer VIODE numbers"
+cite = "PLED-VINS, ADUGS-VINS, GMS-VINS, and SoftGate-VIO (a GitHub project on OpenVINS). Seen in search results on 2026-10-18."
+why = "Systems that print VIODE numbers after 2024. ADUGS-VINS uses a promptable foundation model, PLED-VINS an event camera. GMS-VINS appears in search results under arXiv 2411.19289, the same number as STAG-VIO, so it looks like an earlier version of STAG-VIO, not a separate system: check on arXiv. Their numbers belong in Numbers to Beat once read from the papers."
+state = "Not downloaded."
+
+[[leads]]
+name = "Open-source visual SLAM comparison (2021)"
+cite = "Comparison of modern open-source Visual SLAM approaches. arXiv 2108.01654, 2021. Authors to confirm on the paper."
+why = "By a search summary: runs VINS-Fusion and Basalt on KITTI drives 00, 02, 05 and 06, not drive 01. Whether with the IMU is not known. Found in the KITTI search of 2026-10-25."
+state = "Free on arXiv, not downloaded."
+
+[[leads]]
+name = "SLAMFuse (Radulov 2024)"
+cite = "Radulov, Zhang, Bujanca, Ye, Luján. A Framework for Reproducible Benchmarking and Performance Diagnosis of SLAM Systems. arXiv 2410.04242, 2024."
+why = "A search summary of 2026-10-30 gave it an ORB-SLAM3 number on KITTI. Checked in the paper: its 1.243 m is on Newer College, and on KITTI it shows only a chart of error over path length, no number per drive. Its remark on drive 01 is about the LiDAR systems."
+state = "PDF saved as 2024 Radulov - A Framework for Reproducible Benchmarking and Performance Diagnosis of SLAM Systems.pdf. KITTI section read 2026-10-30. Nothing for our KITTI question."

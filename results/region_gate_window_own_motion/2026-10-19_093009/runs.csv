@@ -1,0 +1,11 @@
+recording,run,tracked_fraction,ate_rmse_m,lost,timed_out
+euroc_mh_01_easy,1,0.0000,,1,1
+euroc_mh_01_easy,2,0.0000,,1,1
+euroc_mh_01_easy,3,0.9989,0.052,0,0
+euroc_mh_01_easy,4,0.9989,0.064,0,0
+euroc_mh_01_easy,5,0.9989,0.056,0,0
+euroc_mh_01_easy,6,0.9989,0.056,0,0
+euroc_mh_01_easy,7,0.0000,,1,1
+euroc_mh_01_easy,8,0.9989,0.037,0,0
+euroc_mh_01_easy,9,0.9989,0.048,0,0
+euroc_mh_01_easy,10,0.9989,0.055,0,0

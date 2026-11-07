@@ -1,0 +1,72 @@
+%YAML:1.0
+
+# Settings for KITTI drives recorded on 2011_10_03 (odometry 00 to 02), two cameras only (D-36).
+# Cameras: P_rect_00 and P_rect_01 of the raw data's calib_cam_to_cam.txt. The pictures are already
+# straightened, so there is no distortion and the right camera sits 0.537166 m along x (386.1448 / 718.856).
+# IMU.T_b_c1: the straightened left camera in the IMU, as printed by src/kitti.py from calib_imu_to_velo.txt,
+# calib_velo_to_cam.txt and R_rect_00. Only our method reads it; ORB-SLAM3 runs without the IMU.
+# Rates: pictures about 9.65 a second, set to 10 as in ORB-SLAM3's KITTI00-02.yaml.
+# Depth threshold, ORB extractor and viewer: ORB-SLAM3's Examples/Stereo/KITTI00-02.yaml.
+
+File.version: "1.0"
+
+Camera.type: "PinHole"
+
+Camera1.fx: 718.856
+Camera1.fy: 718.856
+Camera1.cx: 607.1928
+Camera1.cy: 185.2157
+Camera1.k1: 0.0
+Camera1.k2: 0.0
+Camera1.p1: 0.0
+Camera1.p2: 0.0
+
+Camera2.fx: 718.856
+Camera2.fy: 718.856
+Camera2.cx: 607.1928
+Camera2.cy: 185.2157
+Camera2.k1: 0.0
+Camera2.k2: 0.0
+Camera2.p1: 0.0
+Camera2.p2: 0.0
+
+Camera.width: 1241
+Camera.height: 376
+Camera.fps: 10
+Camera.RGB: 0
+
+Stereo.ThDepth: 35.0
+Stereo.T_c1_c2: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: f
+  data: [1.0, 0.0, 0.0, 0.537166,
+         0.0, 1.0, 0.0, 0.0,
+         0.0, 0.0, 1.0, 0.0,
+         0.0, 0.0, 0.0, 1.0]
+
+IMU.T_b_c1: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: f
+  data: [0.0011967, -0.0092412, 0.9999567, 1.1022431,
+         -0.9999766, -0.0067488, 0.0011343, -0.3190719,
+         0.006738, -0.9999345, -0.0092491, 0.7460659,
+         0.0, 0.0, 0.0, 1.0]
+
+ORBextractor.nFeatures: 2000
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+Viewer.KeyFrameSize: 0.6
+Viewer.KeyFrameLineWidth: 2.0
+Viewer.GraphLineWidth: 1.0
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.7
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -100.0
+Viewer.ViewpointZ: -0.1
+Viewer.ViewpointF: 2000.0

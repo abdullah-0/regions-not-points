@@ -1,0 +1,6 @@
+viode_parking_lot_mid, reach 50 px: 1191 pairs, median 0.39 cm, worst 5% 1.13 cm, max 2.13 cm, refreshed 100%
+viode_parking_lot_high, reach 50 px: 1191 pairs, median 0.38 cm, worst 5% 0.99 cm, max 1.40 cm, refreshed 100%
+viode_city_day_high, reach 50 px: 1327 pairs, median 2.81 cm, worst 5% 24.56 cm, max 33.58 cm, refreshed 57%
+viode_parking_lot_mid, reach 30 px: 1191 pairs, median 0.39 cm, worst 5% 1.13 cm, max 2.13 cm, refreshed 100%
+viode_parking_lot_high, reach 30 px: 1191 pairs, median 0.38 cm, worst 5% 0.99 cm, max 1.40 cm, refreshed 100%
+viode_city_day_high, reach 30 px: 1327 pairs, median 2.76 cm, worst 5% 23.25 cm, max 31.95 cm, refreshed 57%

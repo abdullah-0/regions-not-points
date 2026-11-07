@@ -1,0 +1,15 @@
+variant,flight,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,fit_tried_pct,widened_pct,fit_from_layers_pct,refresh_points_on_car_pct,kept_points_on_car_pct,floor_height_error_median_cm,up_error_median_deg
+current,viode_city_day_low,whole flight,1327,1.00,4.87,20.3,0.1,90,100,0.0,0,0.1,0.0,371.9,2.23
+current,viode_city_day_low,0 to 10,200,0.23,0.72,,0.0,100,100,0.0,0,0.0,0.0,6.2,0.04
+current,viode_city_day_low,10 to 20,200,1.58,3.97,3.8,0.3,83,100,0.0,0,0.3,0.0,340.8,1.98
+current,viode_city_day_low,20 to 30,200,4.33,5.37,74.4,0.1,50,100,0.0,0,0.0,0.0,436.8,1.92
+current,viode_city_day_low,30 to 40,200,3.63,5.31,,0.1,99,100,0.0,0,0.0,0.0,311.4,2.46
+current,viode_city_day_low,40 to 50,200,0.57,2.01,,0.1,100,100,0.0,0,0.0,0.0,325.6,3.06
+current,viode_city_day_low,50 to 60,200,0.53,1.15,,0.1,100,100,0.0,0,0.0,0.0,464.5,2.74
+layered,viode_city_day_low,whole flight,1327,1.00,4.87,20.3,0.1,90,100,0.0,0,0.1,0.0,371.9,2.23
+layered,viode_city_day_low,0 to 10,200,0.23,0.72,,0.0,100,100,0.0,0,0.0,0.0,6.2,0.04
+layered,viode_city_day_low,10 to 20,200,1.58,3.97,3.8,0.3,83,100,0.0,0,0.3,0.0,340.8,1.98
+layered,viode_city_day_low,20 to 30,200,4.33,5.37,74.4,0.1,50,100,0.0,0,0.0,0.0,436.8,1.92
+layered,viode_city_day_low,30 to 40,200,3.63,5.31,,0.1,99,100,0.0,0,0.0,0.0,311.4,2.46
+layered,viode_city_day_low,40 to 50,200,0.57,2.01,,0.1,100,100,0.0,0,0.0,0.0,325.6,3.06
+layered,viode_city_day_low,50 to 60,200,0.53,1.15,,0.1,100,100,0.0,0,0.0,0.0,464.5,2.74

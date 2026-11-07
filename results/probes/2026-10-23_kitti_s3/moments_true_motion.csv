@@ -1,0 +1,6 @@
+recording,time_s,car_pixels_percent,no_gate_corners,no_gate_on_cars,their_gate_corners,their_gate_on_cars,ours_corners,ours_on_cars,ours_window_corners,ours_window_on_cars,labels_corners,labels_on_cars,their_gate_car_hidden_percent,their_gate_still_hidden_percent,ours_car_hidden_percent,ours_still_hidden_percent,ours_window_car_hidden_percent,ours_window_still_hidden_percent
+kitti_odometry_01,9.95,0.0,2000,0,2000,0,2000,0,2000,0,2000,0,,3.7,,8.3,,25.9
+kitti_odometry_01,20.01,0.0,2000,0,2000,0,1965,0,1949,0,2000,0,,6.7,,34.5,,37.9
+kitti_odometry_01,35.04,0.0,1906,0,1914,0,1614,0,1634,0,1906,0,,7.5,,33.8,,38.0
+kitti_odometry_01,49.96,0.0,2000,0,1999,0,1503,0,1489,0,2000,0,,8.8,,51.4,,51.5
+kitti_odometry_01,100.03,0.0,1984,0,1977,0,1922,0,1888,0,1984,0,,6.8,,34.1,,40.2

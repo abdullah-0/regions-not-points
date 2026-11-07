@@ -1,0 +1,1 @@
+13th Gen Intel(R) Core(TM) i9-13900HX, 32 logical cores, OpenCV 4.6.0 with 32 threads

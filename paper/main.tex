@@ -1,0 +1,499 @@
+% Paper One, for Robotics and Autonomous Systems (D-40, D-49), in Elsevier's elsarticle class.
+% Build: scripts/session.sh paper, or save in VS Code (LaTeX Workshop). The PDF is build/main.pdf.
+% Draft stage (docs/tasks/paper_draft_tasks.md): text where results exist, \wk{} for working numbers that the
+% final rerun replaces, and \ph{} or a missingbox where something is missing. Both go before submission.
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{graphicx}
+
+% elsarticle's default bullet comes from a font that pdflatex can only draw as a bitmap.
+\renewcommand{\labelitemi}{$\bullet$}
+
+\definecolor{missing}{RGB}{185,28,45}
+\definecolor{working}{RGB}{196,102,0}
+% Missing, inline: a run, a reference, or one of Abdullah's calls.
+\newcommand{\ph}[1]{\textcolor{missing}{\textbf{[#1]}}}
+% A citation still to be checked against its paper and added to references.bib.
+\newcommand{\cit}[1]{\textcolor{missing}{[#1]}}
+% A working number: from several sessions or an earlier version of the method.
+\newcommand{\wk}[1]{\textcolor{working}{#1}}
+% Missing, as a block: a paragraph, a table or a figure, sized like the real thing.
+\newtcolorbox{missingbox}[2][]{colback=missing!5,colframe=missing!75,fonttitle=\bfseries\small,
+  fontupper=\small,title={MISSING: #2},#1}
+
+\journal{Robotics and Autonomous Systems}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Regions, Not Points: Geometric Masks of Moving Objects for Stereo-Inertial SLAM on UAVs}
+\author{Muhammad Abdullah Tahir\corref{cor1}}
+\ead{mabdullah.tahirk@gmail.com}
+\cortext[cor1]{Corresponding author.}
+\address{Department of Computer Science, Barani Institute of Sciences, Sahiwal Campus, PMAS-Arid Agriculture University Rawalpindi, 520 B-7 Jail Road, Sahiwal 57000, Pakistan}
+
+\begin{abstract}
+Stereo-inertial SLAM on a drone assumes a still world, and moving vehicles break it. A mask over moving objects restores it without changing the SLAM system. Trained masks need a GPU and know only their classes, and masks from point-level tests fail when a vehicle fills the view: once the flagged corners are hidden, the front end picks others on the same vehicle. We present a region-level mask of moving objects from stereo and inertial data, with no trained model. A point-level motion test across five pictures casts calls that spread through depth-consistent regions of the stereo depth picture. Its ego-motion comes from the IMU, refreshed by a floor and ceiling found once from gravity, so a vehicle filling the view cannot drag it. In VIODE's crowded simulated pictures the mask leaves 22 to 32\% of the corners on moving cars, against 53 to 54\% for a rebuilt point-level test. It lowers an unchanged ORB-SLAM3's median trajectory error in a parking lot from 0.435 to 0.218~m and from 0.342 to 0.152~m, with no harm where few cars move, and VINS-Fusion's from 0.856 to 0.103~m and from 0.278 to 0.145~m. It adds nothing to DynaVINS, which already weighs moving points itself. On the real EuRoC flight, where nothing moves, it costs \wk{1.2}~cm. On real KITTI road driving the region rules hold given the true ego-motion, but our ego-motion fails at road speed. It takes 126~ms per stereo pair on a laptop CPU.
+\end{abstract}
+
+\begin{keyword}
+Moving object detection \sep Motion segmentation \sep Stereo vision \sep Visual-inertial SLAM \sep Dynamic environments \sep Unmanned aerial vehicles
+\end{keyword}
+\end{frontmatter}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!40,fonttitle=\bfseries\small,fontupper=\small,title={Reading this draft (removed before submission)}]
+Black text is written from results in hand. \wk{Orange numbers} are working numbers: they come from several sessions, from 5-run sets, or from the method before its last changes, and the final rerun (M1) replaces them. \textcolor{missing}{\textbf{Red}} is missing: a run (M1 to M9 in \texttt{docs/tasks/paper\_draft\_tasks.md}), a figure, or one of Abdullah's calls. A red name in brackets, such as \cit{EuRoC}, is a citation still to be checked against its paper and added to the bibliography. The title is final (D-57).
+\end{tcolorbox}
+
+\section{Introduction}
+
+A drone that flies without GNSS, under bridges, between buildings or indoors, must estimate its own position from its own sensors. A stereo camera and an inertial measurement unit (IMU) are a common pair: the two cameras give metric depth from a single exposure, and the IMU carries the estimate through fast motion and short losses of texture. Visual-inertial SLAM systems such as ORB-SLAM3 \cite{campos2021orbslam3} and VINS-Fusion \cite{qin2019vinsfusion} fuse the two and reach centimetre-level error on standard drone recordings.
+
+These systems assume that the world is still. Each tracked corner is treated as a fixed landmark, so a corner on a moving vehicle pulls the estimate along with the vehicle. The VIODE dataset \cite{minoda2021viode} isolates this effect: its simulated flights repeat one route through one place, and only the number of moving vehicles changes. On our bench, ORB-SLAM3 with two cameras and an IMU flies VIODE's parking lot with a median absolute trajectory error (ATE) of \wk{0.069}~m when no car moves, and 0.435~m and 0.342~m when many do (Section~\ref{sec:experiments}).
+
+Published remedies take one of two routes. Geometric methods test each tracked point against the camera motion that the IMU predicts, and reject the points that disagree \cite{yin2023dynamslam,song2022dynavins,song2024dynavinspp,hu2026vinsmah}. Learned methods hide the outlines drawn by a trained detector or segmentation network \cite{bescos2018dynaslam,zhou2026stagvio,wen2024cdslam}. Both leave a gap for a drone in traffic. A point-level test fails when a moving vehicle fills the view: the SLAM front end keeps a fixed budget of corners per picture, so when the flagged corners are hidden it takes the next ones on the same vehicle (Fig.~\ref{fig:refill}). We rebuilt the stereo-inertial test of Dynam-SLAM \cite{yin2023dynamslam} and placed it in front of ORB-SLAM3. Even given the true camera motion, it raised the error on VIODE's parking lot mid from \wk{0.364} to \wk{0.435}~m. Learned masks need training data and a GPU, and they know only the object classes they were trained on.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_refill.jpg}
+\caption{Why a point-level test fails when a vehicle fills the view. VIODE parking lot mid at 44.0~s: the picture ORB-SLAM3 is given, and the ORB corners it finds in it (orange on the moving car, green elsewhere; magenta, the edge of the hidden area). (a) No mask: 836 of 1,199 corners lie on the car. (b) Dynam-SLAM's test hides a disc around each call, and the corners come back on the same car: 668 of 1,002. (c) Our mask hides the car: 21 of 99. True ego-motion in (b) and (c).}
+\label{fig:refill}
+\end{figure}
+
+Deciding by region instead of by point is the natural answer. It is published for stereo cameras on cars \cite{lenz2011sparse,chen2017moving,li2021robust} and for depth cameras indoors \cite{jaimez2017fast,scona2018staticfusion,zhang2020flowfusion,long2023rgbdi}. Most of these methods take the camera's own motion, its ego-motion, from what the largest part of the picture does, and that fails exactly when a vehicle fills the view. The closest work, Long et al. \cite{long2023rgbdi}, scores depth clusters against an IMU-predicted motion inside a modified ORB-SLAM3, on a wheeled robot indoors, and its authors report that it can fail outdoors.
+
+This paper presents a mask of moving objects for a stereo-inertial drone that joins a region-level decision with an ego-motion that does not rest on the largest part of the picture. The mask is made before any SLAM system sees the pictures, so it needs no change to the system that uses it. Our contributions are:
+\begin{enumerate}
+\item A region-level mask of moving objects with no trained model: a point-level test run across five pictures, whose calls spread through depth-consistent regions of the stereo depth picture.
+\item An ego-motion for that test that is kept true by a floor and ceiling, found once from the gravity the IMU feels and then remembered, rather than by the dominant motion in the picture.
+\item An evaluation of the mask against per-pixel labels on eight VIODE flights, the EuRoC drone flight and a KITTI traffic jam, with Dynam-SLAM's test rebuilt on the same bench, the true-label mask as a ceiling, and the failures reported.
+\item A study of the mask's use in front of three unchanged SLAM systems that treat moving points in three ways: ORB-SLAM3 does not handle them, VINS-Fusion drops points of impossible depth after its optimisation, and DynaVINS weighs every point inside it. It shows which systems a mask helps.
+\end{enumerate}
+
+The scope of these claims is simulation at drone speeds, where our ego-motion holds on all eight VIODE flights. On real road driving at 20 to 53~km/h our ego-motion fails (Section~\ref{sec:kitti}). We report that as the method's limit, and show with the true ego-motion that the region rules themselves hold on those real pictures.
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} sets out the problem, Section~\ref{sec:method} describes the method, Section~\ref{sec:experiments} reports the experiments, and Section~\ref{sec:limits} discusses the limits.
+
+\section{Related work}
+\label{sec:related}
+
+\subsection{Point-level tests with an inertial prediction}
+Dynam-SLAM \cite{yin2023dynamslam} computes each tracked point's 3D position from stereo in two consecutive pictures, moves the first position by the camera motion the IMU predicts, and divides the gap by its propagated uncertainty. Points beyond a cut-off in standard deviations are moving, and the system keeps them in its optimiser as a class of their own. Its authors name vibration, IMU bias after a long standstill, and still points near the outline of a moving object as sources of false alarms. DynaVINS \cite{song2022dynavins} gives every point a trust weight that is solved together with the pose, and DynaVINS++ \cite{song2024dynavinspp} sets the rejection threshold from the error of the points trusted at that moment. VINS-Mah \cite{hu2026vinsmah} replaces the hand-set threshold with a Mahalanobis test built from the tracking, depth and pose uncertainty. RD-VIO \cite{li2024rdvio} votes among points that agree with both a visual fit and the IMU prediction, and prefers the group most spread over the picture. All of these judge single points.
+
+\subsection{Masks from trained models}
+DynaSLAM \cite{bescos2018dynaslam} hides every object of its classes in stereo mode, whether it moves or not. STAG-VIO \cite{zhou2026stagvio} tracks a detector's boxes with a Kalman filter so the masks stop flickering, then grows them and refills the lost corners over the still picture. CD-SLAM \cite{wen2024cdslam} tests the corners inside detector boxes by their stereo scene flow, KYS-SLAM \cite{chatterjee2026kys} raises the cost of matches by semantic and motion priors, and SamSLAM \cite{chen2024samslam} spreads a geometric test through the regions of a segmentation model. These methods need a GPU, and a moving object outside the trained classes is never tested.
+
+\subsection{Region decisions with no trained model}
+Lenz et al. \cite{lenz2011sparse} follow corners through up to five stereo pictures, link neighbours in a mesh, and cut a link when two corners' 3D motions differ by more than a cut-off in standard deviations. Chen et al. \cite{chen2017moving} merge superpixels along slanted planes, with the ego-motion fitted by random sampling. Li et al. \cite{li2021robust} fit the two-picture geometry to all corners by RANSAC and grow regions around the corners that disagree. DymSLAM \cite{wang2020dymslam} fits one rigid motion for the camera and one for each moving object. With depth cameras, Joint-VO-SF \cite{jaimez2017fast} and StaticFusion \cite{scona2018staticfusion} label depth clusters as still or moving, Dai et al. \cite{dai2020rgbd} keep the largest group of points whose distances stay fixed, and FlowFusion \cite{zhang2020flowfusion} subtracts the ego-motion's flow from a trained optical flow. Most of these take the ego-motion from the largest consistent part of the picture, which fails when a vehicle fills the view. Long et al. avoid this with a motion prior \cite{long2022rgbd} and with an IMU \cite{long2023rgbdi}, but with a depth camera, indoors, on a wheeled robot, and inside a modified optimiser.
+
+\subsection{Trusting surfaces that are surely still}
+RP-VIO \cite{ram2021rpvio} uses only the points on planes. REDBEE \cite{huang2017redbee} models the ground from the IMU's sense of up on a drone, for detection rather than for position. Ceiling-vision odometry \cite{bougouffa2024ceiling} points a camera at the ceiling, which nobody moves. We use a floor and a ceiling for a narrower purpose: to keep the ego-motion of a forward-looking stereo camera true, after finding them once from gravity.
+
+\subsection{Evaluation on VIODE}
+Numbers printed for the same system differ between papers: DynaVINS's own paper and the DynaVINS++ paper print different errors for DynaVINS on the same VIODE flights. On our bench, ORB-SLAM3 alone beats every number printed for the rivals on VIODE's city flights (Table~\ref{tab:printed}). We therefore compare only systems run on one bench, and we print the published numbers apart.
+
+\section{Problem and setting}
+\label{sec:problem}
+
+At each time $k$ a forward-looking, rectified stereo camera records a picture pair $(I^L_k, I^R_k)$, and an IMU records turn rates and accelerations between pictures. We seek a mask $M_k$ over $I^L_k$, with its counterpart over $I^R_k$, that covers the moving objects, so that an unchanged SLAM system run on the masked pictures keeps its still-world assumption. A pixel is \emph{moving} when it lies on an object that moves in the world, as the dataset's labels give it (Section~\ref{sec:data}); the \emph{still world} is everything else. A masked pixel is replaced by a blurred copy of the picture (Gaussian, $\sigma = 15$~px) after the mask grows by 15~px, so the front end finds no corners there. We judge the mask first against the labels, then by what it does for SLAM systems given the masked pictures.
+
+Two references bound the method. The \emph{true-label mask} hides exactly the moving objects and gives the ceiling for any method that hides pixels: on VIODE's parking lot it brings ORB-SLAM3 to \wk{0.137}~m on mid and \wk{0.113}~m on high. Our method \emph{given the true ego-motion} is a best case for the ego-motion. Neither is the method; both are named as such in every table.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+Fig.~\ref{fig:pipeline} shows the pipeline. For each new stereo pair: (1) stereo matching gives a disparity picture; (2) ORB corners are followed through the last five pictures; (3) the IMU gives the ego-motion between pictures, refreshed as in Section~\ref{sec:egomotion}; (4) each followed corner is tested for motion between the first and last of the five pictures; (5) the calls spread through depth pieces into a mask; (6) the masked pair goes to a SLAM system: ORB-SLAM3 in most experiments, VINS-Fusion and DynaVINS in Section~\ref{sec:other}. No SLAM system is changed, and no model is trained.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_pipeline.jpg}
+\caption{Our method, stage by stage, on the picture of Fig.~\ref{fig:refill}. (a) The left picture. (b) Disparity: brighter is nearer, black is no depth. (c) Depth pieces. (d) The test's calls across five pictures: red moving, green still. (e) The calls after the neighbour vote. (f) The mask, and the corners ORB-SLAM3 finds in the picture it is given.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Stereo depth and corners}
+Disparity comes from semi-global block matching \cit{SGBM} with 64 disparity levels and 5~px blocks. A disparity at the top of the range (63~px) marks a surface nearer than the matcher can resolve, so it counts as no depth. A pixel $(u,v)$ with disparity $d$ lies at
+\begin{equation}
+\mathbf{X} = \left(\frac{(u-c_x)Z}{f_x},\ \frac{(v-c_y)Z}{f_y},\ Z\right)^{\!\top}, \qquad Z = \frac{f_x b}{d},
+\end{equation}
+with focal lengths $f_x, f_y$, principal point $(c_x, c_y)$ and baseline $b$. Its covariance is $\Sigma_X = J\,\mathrm{diag}(\sigma_u^2, \sigma_u^2, \sigma_d^2)\,J^\top$, where $J$ is the Jacobian of $\mathbf{X}$ with respect to $(u, v, d)$, $\sigma_u = 1$~px and $\sigma_d = 0.5$~px. Corners are ORB corners \cit{ORB} with ORB-SLAM3's settings, found in the left picture. They are followed with pyramidal Lucas-Kanade tracking \cit{Lucas-Kanade}, searched first where the predicted motion puts a still corner, and kept only when tracking back lands within 1~px of the start.
+
+\subsection{The moving test}
+The test is Dynam-SLAM's \cite{yin2023dynamslam}, rebuilt from its equations. A corner seen at $\mathbf{X}_a$ in an earlier picture and $\mathbf{X}_b$ in a later one, under a predicted motion $(R, \mathbf{t})$ from the first camera to the second, leaves the gap
+\begin{equation}
+\mathbf{r} = \mathbf{X}_b - (R\,\mathbf{X}_a + \mathbf{t}),
+\end{equation}
+with covariance
+\begin{equation}
+\Sigma_r = \Sigma_b + R\,\Sigma_a R^\top + \Sigma_t + \big(R[\mathbf{X}_a]_\times\big)\,\Sigma_\theta\,\big(R[\mathbf{X}_a]_\times\big)^{\!\top},
+\end{equation}
+where $\Sigma_t$ and $\Sigma_\theta$ are the uncertainties of the predicted shift and turn and $[\cdot]_\times$ is the cross-product matrix. The corner is called moving when
+\begin{equation}
+\mathbf{r}^\top \Sigma_r^{-1}\,\mathbf{r} > \chi^2_{3,\,0.99} = 11.34.
+\end{equation}
+
+\subsection{Five pictures}
+A slow object moves little between two pictures, and its gap hides in the depth noise. Corners found in picture $k-4$ are therefore followed picture by picture up to picture $k$, each step searched where that step's motion puts a still corner, and tested once between $k-4$ and $k$. The motion over the five pictures is the product of the steps, and their uncertainties add along the chain. Corners lost on the way are dropped.
+
+\subsection{Deciding by region}
+\label{sec:regions}
+\emph{Depth pieces.} Two neighbouring pixels belong to one piece unless their disparities differ by more than $\max(1~\text{px},\ 0.1\max(d_1, d_2))$; pixels with no depth belong to none. The pieces are the 4-connected components that remain.
+
+\emph{Neighbour vote.} Each tested corner takes the majority call of its 7 nearest tested corners in the same piece. A lone false call on a still surface is outvoted, and a lone missed corner on a car is carried by its neighbours.
+
+\emph{Spreading the calls.} In each piece that holds a moving call, every pixel takes the call of its nearest corner. When most of the piece's corners are called moving, the piece is hidden whole, as a car that fills the view should be. Otherwise a call reaches at most 20~px, so a few calls on a large piece do not hide a road or a verge. Pixels with no depth within 20~px of a moving corner are hidden too. The mask grows by 15~px and moves into the right picture by each pixel's disparity.
+
+\subsection{Ego-motion kept true by a floor and ceiling}
+\label{sec:egomotion}
+The test needs the camera's motion between pictures, and it cannot take it from the picture's dominant motion, which is the vehicle when a vehicle fills the view.
+
+\emph{Prediction.} The state holds the body's velocity $\mathbf{v}$ and gravity $\mathbf{g}$ in the body frame with a covariance, and a gyroscope bias. Between pictures the IMU readings are preintegrated \cit{IMU preintegration}, which predicts the turn and the shift $\mathbf{t} = \mathbf{v}\,\Delta t + \tfrac{1}{2}\mathbf{g}\,\Delta t^2 + \Delta\mathbf{p}$ with their covariances.
+
+\emph{Floor and ceiling.} The IMU's gravity gives the up direction $\mathbf{u}$ in the camera. A pixel with disparity $d$ on the viewing ray $\boldsymbol{\rho} = ((u-c_x)/f_x,\ (v-c_y)/f_y,\ 1)^\top$ sits at height $h = (f_x b / d)\,\mathbf{u}^\top\boldsymbol{\rho}$ above the camera. Among the pixels nearer than 8~m, the most crowded 5~cm bin of heights more than 0.2~m below the camera is the floor, and the one more than 0.2~m above is the ceiling. Both are found once and then remembered: each new motion carries them ($\mathbf{u} \leftarrow R\mathbf{u}$, $h \leftarrow h + \mathbf{u}^\top\mathbf{t}$), and each new picture corrects their heights with a gain of 0.3. A pixel lies on a layer of height $h$ when its disparity is within 1~px of $\hat d = f_x b\,(\mathbf{u}^\top\boldsymbol{\rho})/h$.
+
+\emph{Refresh.} Corners on the ceiling, and corners on the floor that lie within 10~cm of it with a vertical uncertainty under 5~cm, are trusted. Their 3D gaps give a fit of the motion by weighted Gauss-Newton, pruned at $\chi^2_{3,\,0.99}$ after two steps. If no corner is trusted and the picture is calm (at least 20 tested corners, at most 10\% called moving), all corners are used; otherwise the prediction stands. The fit, joined with the gyroscope's turn, refreshes the velocity and gravity in a Kalman update when its innovation passes the same $\chi^2$ test, and refreshes the gyroscope bias. After 10 refused refreshes in a row, the velocity's uncertainty is widened back to its start value so that a trusted fit can be taken.
+
+\emph{Starting in motion.} The first gravity is taken as if the drone stood still. After the first refresh it is taken again as $\mathbf{g} = \boldsymbol{\omega} \times \mathbf{v} - \mathbf{a}$, averaged over the last second, and each pair is followed again from the fitted motion, up to four times, until the fit moves less than 1~cm.
+
+\subsection{Settings}
+Table~\ref{tab:settings} lists every setting. They were chosen on VIODE's parking lot mid and then fixed for every recording; the other flights, EuRoC and KITTI check that they were not fitted to one flight.
+
+\begin{table}[t]
+\centering\small
+\caption{Settings, fixed for every recording.}
+\label{tab:settings}
+\begin{tabular}{lll}
+\toprule
+Stage & Setting & Value \\
+\midrule
+Stereo & disparity levels; block & 64; 5~px \\
+& no depth at & 63~px (top of range) \\
+Moving test & $\sigma_u$; $\sigma_d$ & 1~px; 0.5~px \\
+& cut-off & $\chi^2_{3,\,0.99} = 11.34$ \\
+& pictures tested across & 5 \\
+Regions & depth jump & $\max(1~\text{px}, 10\%)$ \\
+& neighbour vote & 7 corners, majority \\
+& reach in a mixed piece; no-depth fill & 20~px; 20~px \\
+& mask growth; blur & 15~px; $\sigma = 15$~px \\
+Ego-motion & layer bins; search range & 5~cm; 0.2 to 8~m \\
+& on a layer; height gain & 1~px; 0.3 \\
+& trusted floor band; vertical spread & 10~cm; 5~cm \\
+& calm picture & at most 10\% moving \\
+& widen after & 10 refused refreshes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Data and protocol}
+\label{sec:data}
+
+\begin{table}[t]
+\centering\small
+\caption{Recordings used.}
+\label{tab:data}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllccc}
+\toprule
+Recording & Platform & Pictures & Baseline & IMU & Moving \\
+\midrule
+VIODE parking lot (4 levels) & simulated drone, indoors & $752{\times}480$, 20~Hz & 5~cm & 200~Hz & cars \\
+VIODE city by day (4 levels) & simulated drone, outdoors & $752{\times}480$, 20~Hz & 5~cm & 200~Hz & cars \\
+EuRoC MH\_01\_easy & real drone, indoors & \ph{check} & \ph{check} & \ph{check} & none \\
+KITTI drive 01 & real car, highway & $1241{\times}376$, 10~Hz & 54~cm & 100~Hz & few \\
+KITTI drive 0047 & real car, traffic jam & $1241{\times}376$, 10~Hz & 54~cm & \ph{check} & many \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{Recordings} (Table~\ref{tab:data}). VIODE \cite{minoda2021viode} gives each place at four levels of traffic (none, low, mid, high) along the same route, with a per-pixel label picture and a list of the vehicles that move. EuRoC's MH\_01\_easy \cit{EuRoC} is a real drone flight in which nothing moves; it guards against harm on real pictures. KITTI \cite{geiger2013kitti} gives real driving: odometry drive 01 (raw 2011\_10\_03\_drive\_0042), a highway, and raw drive 2011\_10\_03\_drive\_0047 (tracking sequence 0020), a motorway in a traffic jam whose labelled boxes give the moving vehicles. A box counts as moving when it travels faster than 1~m/s in the world over the second around the picture. KITTI's IMU time stamps lag the pictures by 50~ms on both drives and are corrected.
+
+\emph{SLAM.} ORB-SLAM3 \cite{campos2021orbslam3} at commit \texttt{4452a3c}, with two cameras and the IMU on VIODE and EuRoC, and with two cameras only on KITTI. The IMU noise values for VIODE are EuRoC's, not tuned.
+
+\emph{Scoring.} Each number is the median ATE over 10 runs: the estimate is matched to the true path by time stamp within 0.01~s and aligned by a rigid transform with no scale \cit{evo}. A run is lost when it covers less than 90\% of the recording. On KITTI we also give the drift by KITTI's own formula \cite{geiger2013kitti}. Sets of the same input can move between sessions on our bench (by 8 to 9~cm on parking lot mid), so we compare only sets run in the same session, alternating the systems. A run that crashes before its recording has played through is not counted as lost; its set is run again. Masks are computed beforehand, and ORB-SLAM3 then plays the masked recording at its real speed on an Intel i9-13900HX laptop under a performance power setting.
+
+\emph{Masks compared.} No mask; Dynam-SLAM's test as a mask (a disc around each call); our mask with our ego-motion; our mask with the true ego-motion (best case); and the true-label mask (ceiling). Each is scored against the labels (Section~\ref{sec:maskquality}) and in front of ORB-SLAM3; ours is also put in front of VINS-Fusion and DynaVINS (Section~\ref{sec:other}).
+
+\subsection{The masks against the labels}
+\label{sec:maskquality}
+Scored against VIODE's labels with the true camera path, Dynam-SLAM's test catches 85 to 99\% of the points on moving cars within 10~m and almost none beyond, and 69 to 79\% of its false alarms are still points within 5~px of a moving car. Table~\ref{tab:masks} shows what is left for ORB-SLAM3 in the crowded pictures, where moving cars hold over half of the corners, with the method as it stands. Across five pictures our mask leaves a third to a half as many corners on moving cars as Dynam-SLAM's test with the true ego-motion, and two-fifths to three-fifths as many with our own. It hides 3 to 4\% of the still world on average on the parking lot flights and 3.4\% on EuRoC. On city high, with no ceiling, our ego-motion makes it hide 10.6\% of the still world against 2.4\% with the true one, and there one picture pair does better than five, because a dump truck shares a depth piece with a building.
+
+\begin{table}[t]
+\centering\small
+\caption{Share of ORB corners left on moving cars in the crowded pictures, after masking, with the true ego-motion and with ours. Every picture of each flight. Lower is better.}
+\label{tab:masks}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Parking lot mid} & \multicolumn{2}{c}{Parking lot high} & \multicolumn{2}{c}{City high} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Mask & true & ours & true & ours & true & ours \\
+\midrule
+None & 61.9\% & 61.9\% & 59.6\% & 59.6\% & 67.5\% & 67.5\% \\
+Dynam-SLAM's test & 55.2\% & 53.8\% & 52.7\% & 52.6\% & 54.0\% & 53.6\% \\
+Ours, one picture pair & 36.8\% & 37.1\% & 35.4\% & 37.0\% & 24.8\% & 24.6\% \\
+Ours, five pictures & 19.2\% & 22.4\% & 25.1\% & 24.4\% & 27.5\% & 32.4\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{The masks in front of ORB-SLAM3}
+
+\begin{table}[t]
+\centering\small
+\caption{Median ATE in metres. Best case and ceiling use the true ego-motion or the true labels. --: not run.}
+\label{tab:main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Recording & Alone & Dynam-SLAM's test & Ours & Ours, true motion & True labels \\
+ & & (true motion) & & (best case) & (ceiling) \\
+\midrule
+Parking lot none & \wk{0.069} & -- & \wk{0.069} & \wk{0.056} & \wk{0.056} \\
+Parking lot low & \wk{0.078} & -- & \wk{0.083} & \wk{0.076} & \wk{0.082} \\
+Parking lot mid & 0.435 & \wk{0.435} & 0.218 & \wk{0.215} & \wk{0.137} \\
+Parking lot high & 0.342 & \wk{0.286} & 0.152 & \wk{0.165} & \wk{0.113} \\
+City none & \wk{0.053} & -- & \wk{0.049} & \wk{0.049} & \wk{0.054} \\
+City low & \wk{0.050} & -- & \wk{0.052} & \wk{0.053} & \wk{0.065} \\
+City mid & \wk{0.086} & \wk{0.061} & \wk{0.063} & \wk{0.050} & \wk{0.056} \\
+City high & \wk{0.060} & \wk{0.052} & \wk{0.049} & \wk{0.043} & \wk{0.054} \\
+EuRoC MH\_01\_easy & \wk{0.038} & -- & \wk{0.054} & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{missingbox}{M1 and M1b, the final table}
+Every row of Table~\ref{tab:main} again in one session, the systems alternating, 10 runs each, with the method as frozen: ORB-SLAM3 alone and ours for all nine recordings (M1, 180 runs); Dynam-SLAM's test, ours with the true motion, and the true labels on the four crowded flights (M1b, 120 runs). Add the runs lost and the spread of each set.
+\end{missingbox}
+
+In Table~\ref{tab:main}, ORB-SLAM3 alone and ours on parking lot mid and high come from one session, 10 runs each; the orange cells are working numbers. On the four flights with many cars our method lowers the error, and on the four with few or none it stays within the spread of ORB-SLAM3 alone. On parking lot mid, where Dynam-SLAM's test makes the error worse, our method closes \wk{73\%} of the gap between ORB-SLAM3 alone and the ceiling, and \wk{83\%} on high. With our own ego-motion it keeps most of the gain it has with the true one, and on parking lot high it matches it. In the same session, every run of ours fell below the best run of ORB-SLAM3 alone: on parking lot mid the worst of ours was 0.285~m against the best alone 0.361~m, and on high 0.216 against 0.253~m. On EuRoC, where nothing moves, our method hides about 5\% of the still world and costs about \wk{1.2}~cm in the same session (\wk{0.052} against \wk{0.040}~m).
+
+\subsection{The masks in front of other SLAM systems}
+\label{sec:other}
+
+\begin{table}[t]
+\centering\small
+\caption{VIODE errors printed in papers, in metres, beside ORB-SLAM3 alone as measured here. Printed numbers were not run on our bench and are not comparable.}
+\label{tab:printed}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{Parking lot} & \multicolumn{4}{c}{City by day} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+System & none & low & mid & high & none & low & mid & high \\
+\midrule
+VINS-Fusion \cite{song2024dynavinspp} & 0.121 & 0.121 & 0.212 & 0.300 & 0.150 & 0.203 & 0.234 & 0.373 \\
+DynaVINS \cite{song2024dynavinspp} & 0.079 & 0.123 & 0.095 & 0.148 & 0.171 & 0.178 & 0.206 & 0.285 \\
+DynaVINS++ \cite{song2024dynavinspp} & 0.106 & 0.091 & 0.083 & 0.091 & 0.149 & 0.129 & 0.136 & 0.168 \\
+STAG-VIO \cite{zhou2026stagvio} & 0.099 & 0.160 & 0.204 & 0.094 & 0.107 & 0.156 & 0.138 & 0.204 \\
+\midrule
+ORB-SLAM3 alone, here & \wk{0.069} & \wk{0.078} & 0.435 & 0.342 & \wk{0.053} & \wk{0.050} & \wk{0.086} & \wk{0.060} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+A mask is meant for any SLAM system, and systems differ in what they already do about moving points. Table~\ref{tab:printed} gives the errors printed for systems that handle moving points themselves; it cuts both ways: in the city our ORB-SLAM3 alone beats every printed number, and in the parking lot DynaVINS++ prints 0.083~m on mid and DynaVINS's own paper 0.064~m. We therefore ran two more systems on our bench, each with and without our mask in one session: DynaVINS, the one such system with public code, and VINS-Fusion, the system it is built on, both with DynaVINS's own VIODE settings (Table~\ref{tab:rivals}). That settings file (\texttt{config/viode/calibration\_stereo.yaml}, commit \texttt{0b4f492}) sets the weight regularization to 2.0, while the DynaVINS paper prints $\lambda_w = 1.0$ for VIODE; both give 0.2 for the momentum term \cite{song2022dynavins}. As in the authors' VIODE examples (\texttt{github.com/url-kaist/dynaVINS}), which run only the estimator and validate the loop-closing module on their own recordings, we ran DynaVINS without loop closing; ORB-SLAM3 closed no loop on these two flights in the session of Table~\ref{tab:rivals}. At its settings each processes every second picture, and which half it gets, set by when the run starts, gives one of two fixed results.
+
+\begin{table}[t]
+\centering\small
+\caption{Each SLAM system without and with our mask, median ATE in metres over 10 runs; each system's pair in one session. VINS-Fusion and DynaVINS process every second picture and give one of two fixed results, by which half they get; in brackets, the result on each half, the same half first in every row.}
+\label{tab:rivals}
+\begin{tabular}{llcc}
+\toprule
+System & Mask & Parking lot mid & Parking lot high \\
+\midrule
+ORB-SLAM3 & none & 0.255 & 0.202 \\
+ & ours & 0.206 & 0.156 \\
+\midrule
+VINS-Fusion & none & 0.856 (0.856, 0.145) & 0.278 (0.278, 0.297--0.316) \\
+ & ours & 0.103 (0.103, 0.128) & 0.145 (0.145, 0.124) \\
+\midrule
+DynaVINS & none & 0.068 (0.064, 0.077) & 0.052 (0.046, 0.052) \\
+ & ours & 0.061 (0.061, 0.079) & 0.069 (0.069, 0.075) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our mask lowers ORB-SLAM3's error on both flights. In this session ORB-SLAM3 alone scored 0.255 and 0.202~m, against 0.435 and 0.342~m in the session of Table~\ref{tab:main}, while with our mask it scored 0.206 and 0.156~m, against 0.218 and 0.152~m: the mask's gain ranges from about 20 to 55\% between sessions, while the error with the mask barely moves. Our mask also lowers VINS-Fusion's error on every half of both flights: on parking lot mid from 0.856 to 0.103~m on one half and from 0.145 to 0.128~m on the other, and on high from 0.278 to 0.145~m and from 0.297--0.316 to 0.124~m. VINS-Fusion drops points of impossible depth only after its optimisation, so moving points pull its estimate first; the mask keeps them out. With the mask it still stays above DynaVINS on both flights.
+
+Our mask does not help DynaVINS. On parking lot mid each half gives about the same error with and without it (0.061 against 0.064~m, and 0.079 against 0.077~m); the lower median with the mask comes from 8 of its 10 runs landing on the better half. On parking lot high the mask raises the error by 2.3~cm on both halves. DynaVINS already lowers the weight of points that disagree with the IMU's prediction inside its optimiser, and holds a point's weight more firmly the longer the point has been tracked \cite{song2022dynavins}. The mask therefore removes few cars' points that DynaVINS would have trusted, while it also hides some still scenery and cuts the tracks that pass through it; we take this to be why it costs DynaVINS on high, though we did not measure it. A mask helps a system that lets moving points into its estimate and adds little to one that already weighs them. DynaVINS remains the most accurate system on these flights, three to four times more accurate than ORB-SLAM3 with our mask.
+
+\begin{missingbox}{the other flights}
+VINS-Fusion and DynaVINS, without and with our mask, on the six other VIODE flights and EuRoC, if wanted.
+\end{missingbox}
+
+\subsection{What the gain is made of}
+Table~\ref{tab:ablation} separates the parts. Testing across five pictures matters most with our own ego-motion: with one picture pair the gain on parking lot mid nearly vanishes. With the true object shapes and our moving-or-still answers, ORB-SLAM3 reaches \wk{0.115}~m on mid, so the remaining gap there is the shape of the regions. On parking lot high the same answers reach \wk{0.061}~m, below the ceiling of the true labels; why hiding some still objects helps ORB-SLAM3 is not yet known.
+
+\begin{table}[t]
+\centering\small
+\caption{Parking lot, median ATE in metres. Runs per set in brackets.}
+\label{tab:ablation}
+\begin{tabular}{lcc}
+\toprule
+Variant & Mid & High \\
+\midrule
+ORB-SLAM3 alone & \wk{0.364} & \wk{0.287} \\
+Ours, one pair, true motion & \wk{0.266} (5) & \wk{0.225} (5) \\
+Ours, five pictures, true motion & \wk{0.215} (5) & \wk{0.165} (5) \\
+Ours, one pair, our motion & \wk{0.348} (10) & \wk{0.263} (5) \\
+Ours, five pictures, our motion & \wk{0.242} (10) & \wk{0.141} (10) \\
+True shapes, our answers & \wk{0.115} (5) & \wk{0.061} (5) \\
+True labels (ceiling) & \wk{0.137} & \wk{0.113} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Real pictures: KITTI}
+\label{sec:kitti}
+
+\emph{Drive 01.} ORB-SLAM3 alone on two cameras scores 14.78~m and 1.78\% drift over 10 runs, above the 10.4~m and 1.39\% printed for ORB-SLAM2 \cite{murartal2017orbslam2}. ORB-SLAM3's own KITTI settings give the same, and two recent preprints that ran ORB-SLAM3 on this drive print 13.11~m \cite{chatterjee2026kys} and 1.65\% \cite{roy2026jetson}, so the gap belongs to the system; on KITTI we claim only comparisons run on our bench. With our mask, ORB-SLAM3 loses the car's speed after 21 to 28~s in every run (Table~\ref{tab:kitti01}). On a bridge there, our mask covers the road and both guardrails, and only the far horizon keeps corners; with cameras 54~cm apart, far points cannot measure the forward speed. Given the true motion, the same pictures lose 13.1\% of their area to the mask, against 37.9\% with our ego-motion, which has grown too sure of its speed and refuses the refreshes that would correct it.
+
+\begin{table}[t]
+\centering\small
+\caption{KITTI drive 01, two cameras, 10 runs, same session.}
+\label{tab:kitti01}
+\begin{tabular}{lcc}
+\toprule
+System & ATE (m) & Drift (\%) \\
+\midrule
+ORB-SLAM3 alone & 14.98 & 1.82 \\
+ORB-SLAM3 with our mask & 478.3 & 54.2 \\
+\midrule
+ORB-SLAM2, printed \cite{murartal2017orbslam2} & 10.4 & 1.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Drive 0047.} Table~\ref{tab:kitti47} scores the masks against KITTI's labelled boxes on every picture. With our ego-motion, our method hides 78.1\% of the moving vehicles but also 65.8\% of the still world; it holds through the crawl in the first 16~s (6 to 9\% of the still world hidden) and breaks once the car speeds up to 20 to 53~km/h. Given the true ego-motion at five moments, it hides 3.3 to 7.8\% of the still world and 64.5 to 100\% of the moving vehicles. So the region rules hold on real pictures, and our ego-motion breaks them at road speed (Fig.~\ref{fig:kitti}). Dynam-SLAM's test, given the same wrong motion, hides little, because it hides only discs around its calls; ours spreads them over depth pieces, and on this drive one piece often covers most of the picture.
+
+\begin{table}[t]
+\centering\small
+\caption{KITTI drive 0047, masks without SLAM, our ego-motion, every picture. Still world and moving vehicles: share of their pixels hidden.}
+\label{tab:kitti47}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Mask & Still world & Pictures over & Moving & Corners left on \\
+ & hidden & a fifth hidden & vehicles hidden & moving vehicles \\
+\midrule
+None & -- & -- & -- & 64.7\% \\
+Dynam-SLAM's test & 4.8\% & 1 & 34.1\% & 51.8\% \\
+Ours, one pair & 58.6\% & 587 & 69.8\% & 52.1\% \\
+Ours, five pictures & 65.8\% & 657 & 78.1\% & 44.2\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig3_kitti.jpg}
+\caption{Our ego-motion, not the region rules, breaks the mask at road speed. KITTI drive 0047 at 48~s, the picture ORB-SLAM3 would be given. (a) From our own ego-motion, the mask hides 86.8\% of the picture, the bridge, trees and gantry included. (b) From the true ego-motion, 17.5\%, mostly over the vehicles to the left.}
+\label{fig:kitti}
+\end{figure}
+
+With SLAM (Table~\ref{tab:kitti47slam}), ORB-SLAM3 alone scores 19.66~m on drive 0047 over 10 runs, close to the 20.49~m printed for ORB-SLAM2 on this drive \cite{bescos2021dynaslam2}. Our mask made with the true ego-motion hides 13.7\% of each picture on average and lowers the error to 5.80~m in the same session: the worst of our runs (5.99~m) is far below the best run alone (19.43~m). On real pictures, then, the region rules give ORB-SLAM3 most of the gain they give it in simulation, once the ego-motion is right. DynaSLAM, with trained masks of known classes, is printed at 2.87~m here; it was not run on our bench.
+
+\begin{table}[t]
+\centering\small
+\caption{KITTI drive 0047, two cameras, median ATE over 10 runs in one session.}
+\label{tab:kitti47slam}
+\begin{tabular}{lcc}
+\toprule
+System & ATE (m) & Runs lost \\
+\midrule
+ORB-SLAM3 alone & 19.66 & 0 of 10 \\
+ORB-SLAM3, our mask, true ego-motion (best case) & 5.80 & 0 of 10 \\
+ORB-SLAM3, our mask, our ego-motion & \ph{M6} & \\
+\midrule
+ORB-SLAM2, printed \cite{bescos2021dynaslam2} & 20.49 & \\
+DynaSLAM, printed \cite{bescos2021dynaslam2} & 2.87 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost}
+Table~\ref{tab:cost} gives our method's time per stereo pair, measured over 300 pictures of each recording on the same laptop, alone on the machine. The implementation is Python with OpenCV, which spreads stereo matching over the CPU's 32 threads. It takes a median of 126~ms per pair on VIODE (8 pairs a second) and 233~ms on KITTI's wider pictures (4 a second), so it does not yet keep up with the cameras (20 and 10 pictures a second). Stereo matching and the region decision take most of the time. Dynam-SLAM prints about 11 poses a second on a desktop CPU \cite{yin2023dynamslam}.
+
+\begin{table}[t]
+\centering\small
+\caption{Time per stereo pair in milliseconds, median over 300 pictures, Intel i9-13900HX.}
+\label{tab:cost}
+\begin{tabular}{lcc}
+\toprule
+Stage & VIODE ($752{\times}480$) & KITTI ($1241{\times}376$) \\
+\midrule
+Stereo matching & 46.2 & 53.8 \\
+Ego-motion & 18.2 & 52.6 \\
+Five-picture test & 9.6 & 16.4 \\
+Deciding by region & 38.2 & 84.0 \\
+Mask in the right picture & 3.2 & 4.8 \\
+Hiding & 11.5 & 13.6 \\
+\midrule
+Total, median & 125.9 & 233.0 \\
+Total, 95th percentile & 148.0 & 298.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limits}
+\label{sec:limits}
+
+\emph{Our ego-motion at road speed.} On KITTI's real road pictures, once the car leaves the crawl, our ego-motion grows too sure of its speed and refuses the refreshes that would correct it. The first eight seconds of visual fits read the motion 4 to 10\% long, for a reason not yet found, and ORB-SLAM3 sees the same in these pictures. A lower bound on the fit's uncertainty fixed the bridge but broke the rest of KITTI and EuRoC. A second way to recover fixed KITTI but latched onto a truck on VIODE's city high, and the guards against that latch failed. Our ego-motion recovers only from calm pictures; once far enough off, nothing brings it back.
+
+\emph{Real camera noise.} On EuRoC our method hides about 5\% of a still scene, mostly where stereo depth fails before take-off, with the cameras close to the ground, and on thin railings at depth edges in flight.
+
+\emph{No ceiling outdoors.} In VIODE's city there is no ceiling and the floor is far, so the ego-motion falls back to calm pictures, and the mask covers more of each picture than with the true motion (\wk{19.7\%} against \wk{10.1\%} on city high), so far without costing error.
+
+\emph{Not yet real time.} Our implementation runs at 8 pairs a second on VIODE and 4 on KITTI, below the camera rates.
+
+\emph{A vehicle at the drone's own speed} looks still in the picture, and its corners say the drone is hovering.
+
+\emph{Simulation.} The drone results rest on VIODE. We found no real drone recording with two cameras, an IMU and moving objects; KITTI's car stands in for real pictures.
+
+\emph{Comparisons.} Only one published mask method, Dynam-SLAM's test, is rebuilt and scored against the labels; trained masks were not run, so this paper cannot say how ours compares with them. Dynam-SLAM itself keeps moving points in its own optimiser, so this paper cannot say it beats Dynam-SLAM either.
+
+\emph{Systems that already weigh moving points.} Our mask does not help DynaVINS and, on parking lot high, costs it 2.3~cm. DynaVINS remains more accurate on these flights than any system we ran with our mask.
+
+\section{Conclusion}
+A region-level mask of moving objects, built from stereo depth and an IMU with no trained model, hides the vehicles that fill a drone's view better than a point-level test: in VIODE's crowded pictures it leaves 22 to 32\% of the corners on moving cars, against 53 to 54\%. In front of an unchanged ORB-SLAM3 it lowers the error on the crowded flights by \wk{18 to 56\%} and does no harm where few cars move; in front of VINS-Fusion it lowers the error on every half of both flights, by up to eight times. It adds nothing to DynaVINS, which already weighs moving points itself, so a mask is worth most to systems that do not. Its ego-motion, kept true by a floor and ceiling found from gravity, holds in simulation and fails on real road driving, which sets the next work. \ph{Final numbers from M1.}
+
+\section*{CRediT authorship contribution statement}
+\textbf{Muhammad Abdullah Tahir:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+\ph{The author's statement.}
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+\ph{Wording: which AI tools were used, for what (code, experiments, analysis, drafting), and that the author takes full responsibility for the content.}
+
+\section*{Data availability}
+VIODE, EuRoC and KITTI are public. The code of the method and of the test bench will be released on acceptance at \ph{repository link}.
+
+\section*{Funding}
+\ph{Funding statement, or none.}
+
+\begin{missingbox}{six references not on file}
+EuRoC, semi-global matching (SGBM), ORB, Lucas-Kanade tracking, IMU preintegration and evo are cited in red: each needs its paper saved in \texttt{literature/} and checked first. Venues marked in \texttt{references.bib} as taken from our notes are confirmed on the publisher's page before submission.
+\end{missingbox}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\section*{Highlights (a separate file at submission)}
+\begin{itemize}
+\item Vehicles that fill the view defeat point-level checks: corners refill on them
+\item Region-level masks of moving objects from stereo depth and an IMU, no trained model
+\item Ego-motion kept true by a floor and ceiling found once from gravity
+\item Masks leave 22--32\% of corners on moving cars, against 53--54\% for a point test
+\item Masks help SLAM that admits moving points, not one that already weighs them
+\end{itemize}
+
+\end{document}

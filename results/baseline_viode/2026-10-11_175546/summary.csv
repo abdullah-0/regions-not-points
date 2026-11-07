@@ -1,0 +1,6 @@
+recording,runs,lost,timed_out,median_ate_m,min_ate_m,max_ate_m,published
+euroc_mh_01_easy,5,0,0,0.038,0.033,0.046,0.036
+viode_parking_lot_none,5,0,0,0.069,0.043,0.090,0.148
+viode_parking_lot_low,5,1,1,0.078,0.044,0.094,0.067
+viode_parking_lot_mid,5,1,1,0.364,0.313,0.444,lost
+viode_parking_lot_high,5,0,0,0.287,0.220,0.325,lost

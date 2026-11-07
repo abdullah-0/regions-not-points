@@ -1,0 +1,2 @@
+recording,runs,lost,median_translation_percent,min_translation_percent,max_translation_percent,median_rotation_deg_per_100m,min_rotation_deg_per_100m,max_rotation_deg_per_100m,published_translation_percent,published_rotation_deg_per_100m
+kitti_odometry_01,10,0,54.225,32.848,61.159,1.0145,0.4162,1.2746,1.39,0.21

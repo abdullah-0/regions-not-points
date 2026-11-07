@@ -1,0 +1,4 @@
+viode_parking_lot_mid reach50   under_5m: points 247506, on moving cars 98853, caught 88276 (recall 0.893), still flagged 9.8 per 100
+viode_parking_lot_mid reach50   5_to_10m: points 319549, on moving cars 11579, caught  8777 (recall 0.758), still flagged 1.4 per 100
+viode_parking_lot_mid reach50  10_to_20m: points 246026, on moving cars  1341, caught   118 (recall 0.088), still flagged 0.2 per 100
+viode_parking_lot_mid reach50        all: points 1114552, on moving cars 118375, caught 97186 (recall 0.821), still flagged 1.9 per 100

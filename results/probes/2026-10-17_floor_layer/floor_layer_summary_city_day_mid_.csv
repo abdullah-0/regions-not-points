@@ -1,0 +1,4 @@
+mode,time_s,camera_above_floor_m,floor_height_in_world_m,ceiling_above_camera_m,floor_pct,ceiling_pct,below_floor_pct,car_px_with_depth,car_in_floor_pct,car_in_ceiling_pct,car_in_objects_pct,car_object_covers_car_pct,car_object_is_car_pct,car_piece_before_covers_car_pct,car_piece_before_is_car_pct
+found,0.5,2.26,-0.884,,55.0,0.0,0.2,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+found,30.02,2.06,-0.982,1.85,51.9,17.1,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+found,55.01,2.1,-0.918,0.48,24.0,6.8,0.0,107108,1.0,9.1,90.0,68.9,98.9,95.5,63.1

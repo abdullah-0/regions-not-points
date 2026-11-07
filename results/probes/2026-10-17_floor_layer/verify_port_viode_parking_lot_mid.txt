@@ -1,0 +1,1 @@
+viode_parking_lot_mid: pairs ported 1191, probe 1191; pairs differing by more than 0.01 cm: 0, largest difference 0.000 cm; refresh differs in 0 pairs; ported median 0.39 cm, worst 5% 1.28 cm, max 8.98 cm

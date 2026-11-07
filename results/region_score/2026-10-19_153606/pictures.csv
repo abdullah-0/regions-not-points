@@ -1,0 +1,4 @@
+recording,time_s,car_pixels_percent,no_gate_corners,no_gate_on_cars,their_gate_corners,their_gate_on_cars,ours_corners,ours_on_cars,ours_window_corners,ours_window_on_cars,labels_corners,labels_on_cars,their_gate_car_hidden_percent,their_gate_still_hidden_percent,ours_car_hidden_percent,ours_still_hidden_percent,ours_window_car_hidden_percent,ours_window_still_hidden_percent
+viode_city_day_high,26.83,81.5,486,38,418,58,265,17,345,17,311,0,1.9,1.9,57.8,8.1,57.8,2.5
+viode_city_day_high,52.41,43.7,1200,490,1200,258,1016,13,1031,23,1136,0,19.1,1.1,62.1,33.0,73.9,41.9
+viode_city_day_high,62.01,0.0,1200,0,1200,0,1200,0,1200,0,1200,0,,0.0,,0.0,,0.8

@@ -1,0 +1,5 @@
+recording,gate,pictures,crowded_pictures,on_cars_percent_crowded,corners_mean_crowded,on_cars_percent_with_car,still_corners_mean_crowded,still_corners_mean_with_car,still_hidden_percent_mean,still_hidden_percent_worst,pictures_over_20_percent_still_hidden
+viode_parking_lot_mid,no_gate,1188,48,61.9,1179,27.0,449,800,,,
+viode_parking_lot_mid,their_gate,1188,48,53.4,926,18.4,431,795,0.2,2.3,0
+viode_parking_lot_mid,ours,1188,48,37.1,385,10.1,242,727,4.2,47.1,82
+viode_parking_lot_mid,labels,1188,48,0.0,243,0.0,243,733,,,

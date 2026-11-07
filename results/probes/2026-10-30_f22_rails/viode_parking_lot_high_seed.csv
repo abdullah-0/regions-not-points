@@ -1,0 +1,4 @@
+way,time_s,tested_on_cars,called_on_cars,tested_still,called_still,car_corners_left,car_corners_no_gate,still_hidden_percent
+each_step,17.95,130,130,624,79,16,142,5.1
+first_depth,17.95,129,128,624,79,19,142,5.0
+mix,17.95,129,128,624,79,19,142,5.0

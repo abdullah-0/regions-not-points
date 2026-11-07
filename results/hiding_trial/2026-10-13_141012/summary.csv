@@ -1,0 +1,5 @@
+recording,runs,lost,timed_out,median_ate_m,min_ate_m,max_ate_m,published
+viode_parking_lot_mid_grey_grown_0,5,0,0,0.174,0.152,0.248,
+viode_parking_lot_mid_grey_grown_15,5,1,1,0.116,0.092,0.136,
+viode_parking_lot_mid_blur_grown_0,5,0,0,0.102,0.089,0.154,
+viode_parking_lot_mid_blur_grown_15,5,0,0,0.128,0.107,0.171,

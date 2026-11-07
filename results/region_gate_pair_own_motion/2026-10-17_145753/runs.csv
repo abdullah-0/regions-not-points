@@ -1,0 +1,11 @@
+recording,run,tracked_fraction,ate_rmse_m,lost,timed_out
+viode_parking_lot_mid,1,0.9757,0.300,0,0
+viode_parking_lot_mid,2,0.9757,0.346,0,0
+viode_parking_lot_mid,3,0.9757,0.397,0,0
+viode_parking_lot_mid,4,0.9757,0.380,0,0
+viode_parking_lot_mid,5,0.9757,0.333,0,0
+viode_parking_lot_high,1,0.9757,0.271,0,0
+viode_parking_lot_high,2,0.9757,0.272,0,0
+viode_parking_lot_high,3,0.9757,0.237,0,0
+viode_parking_lot_high,4,0.9757,0.259,0,0
+viode_parking_lot_high,5,0.9757,0.263,0,0

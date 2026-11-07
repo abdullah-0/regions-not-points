@@ -1,0 +1,10 @@
+recording,pairs,refreshed_percent,longest_without_refresh_s,turn_median_deg,turn_worst_deg,shift_median_cm,shift_worst_cm,crowded_pairs,crowded_turn_median_deg,crowded_turn_worst_deg,crowded_shift_median_cm,crowded_shift_worst_cm
+euroc_mh_01_easy,3637,96.2,0.85,0.004,0.007,0.14,0.40,0,,,,
+viode_parking_lot_none,1191,99.4,0.30,0.005,0.010,0.21,0.71,0,,,,
+viode_parking_lot_low,1191,92.9,3.60,0.005,0.013,0.21,0.70,2,0.004,0.005,0.45,0.45
+viode_parking_lot_mid,1191,77.9,3.70,0.007,0.025,0.39,8.94,54,0.005,0.026,1.32,9.15
+viode_parking_lot_high,1191,32.8,10.05,0.024,0.071,8.17,17.94,67,0.025,0.068,8.67,20.54
+viode_city_day_none,1327,88.2,5.15,0.020,0.036,0.87,4.99,0,,,,
+viode_city_day_low,1327,86.6,5.10,0.021,0.037,0.87,5.37,0,,,,
+viode_city_day_mid,1327,82.9,5.05,0.019,0.034,0.90,4.75,0,,,,
+viode_city_day_high,1327,44.2,18.34,0.026,0.035,5.05,44.22,34,0.031,0.035,7.51,8.32

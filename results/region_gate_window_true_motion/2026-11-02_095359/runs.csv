@@ -1,0 +1,11 @@
+recording,run,tracked_fraction,ate_rmse_m,lost,timed_out
+kitti_drive_0047,1,1.0000,5.990,0,0
+kitti_drive_0047,2,1.0000,5.702,0,0
+kitti_drive_0047,3,1.0000,5.617,0,0
+kitti_drive_0047,4,1.0000,5.762,0,0
+kitti_drive_0047,5,1.0000,5.965,0,0
+kitti_drive_0047,6,1.0000,5.830,0,0
+kitti_drive_0047,7,1.0000,5.945,0,0
+kitti_drive_0047,8,1.0000,5.945,0,0
+kitti_drive_0047,9,1.0000,5.634,0,0
+kitti_drive_0047,10,1.0000,5.686,0,0

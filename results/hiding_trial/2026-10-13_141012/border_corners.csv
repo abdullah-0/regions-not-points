@@ -1,0 +1,5 @@
+recording,frames_with_hidden_area,corners_inside_before_mean,corners_inside_after_mean,corners_border_before_mean,corners_border_after_mean
+viode_parking_lot_mid_grey_grown_0,432,186.2,0.0,275.6,340.8
+viode_parking_lot_mid_grey_grown_15,432,435.6,0.0,80.3,133.3
+viode_parking_lot_mid_blur_grown_0,432,186.2,0.0,275.6,228.8
+viode_parking_lot_mid_blur_grown_15,432,435.6,0.0,80.3,86.1

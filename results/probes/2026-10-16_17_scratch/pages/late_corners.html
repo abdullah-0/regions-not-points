@@ -1,0 +1,317 @@
+<title>Late Corners, Frame by Frame</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: three parts in reading order (the problem, the fix, what the fix broke), real pictures in before and after pairs. */
+:root {
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --ink: #14202b;
+  --muted: #56646f;
+  --line: #d3dad7;
+  --accent: #1f5fbf;
+  --plate: #0a0f14;
+  --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Marks drawn on the camera pictures. The pictures are the same in both themes, so these are too. */
+  --dot-car: #ff8a2a;
+  --dot-still: #2fe0c2;
+  --dot-flag: #ff3d71;
+  --dot-found: #ffd23f;
+  --dot-white: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #172029; --ink: #e6ecef; --muted: #9aa8b3; --line: #2b3843;
+    --accent: #77adff; --plate: #05080b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #172029; --ink: #e6ecef; --muted: #9aa8b3; --line: #2b3843;
+  --accent: #77adff; --plate: #05080b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main.wrap { padding-block: 8px 72px; display: flex; flex-direction: column; gap: 56px; }
+
+.top { padding-block: 44px 8px; display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1.05; letter-spacing: -0.02em;
+  margin: 0; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 66ch; font-size: 1.08rem; }
+
+.terms { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; max-width: 980px; }
+.terms li { margin: 0; font-size: 15px; color: var(--muted); min-width: 0; }
+.terms b { color: var(--ink); font-weight: 600; }
+
+.part { display: flex; flex-direction: column; gap: 22px; }
+.part-head { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 26px; }
+h2 {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(1.45rem, 3.6vw, 1.95rem); line-height: 1.15; letter-spacing: -0.01em;
+  margin: 0; text-wrap: balance;
+}
+.part-head p { margin: 0; color: var(--muted); max-width: 66ch; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+.step { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.num { font-family: var(--mono); font-size: 13px; color: var(--accent); flex: none; }
+.step h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.2; margin: 0; }
+.when { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.when.after { border-color: var(--accent); color: var(--accent); }
+.frame { background: var(--plate); border-radius: 6px; overflow: hidden; aspect-ratio: 752 / 480; max-width: 100%; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.count { margin: 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.n { font-family: var(--mono); font-weight: 500; }
+.what { margin: 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
+
+.strip-scroll { overflow-x: auto; }
+.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; min-width: 640px; }
+.strip li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.strip .t { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.strip li:first-child .t, .strip li:last-child .t { color: var(--ink); }
+
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.sw.car { background: var(--dot-car); }
+.sw.still { background: var(--dot-still); }
+.sw.flag { background: var(--dot-flag); }
+.sw.found { background: var(--dot-found); }
+.sw.ring-flag { border: 2px solid var(--dot-flag); }
+.sw.ring-still { border: 2px solid var(--dot-still); }
+.sw.flip { width: 14px; height: 14px; border: 2px solid var(--muted); }
+.sw.mask { border-radius: 2px; background: var(--dot-car); opacity: 0.75; }
+.sw.line { border-radius: 0; height: 3px; width: 14px; background: var(--muted); }
+
+.verdict {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; max-width: 760px;
+}
+.verdict p { margin: 0; }
+.verdict .big { font-size: 1.12rem; }
+
+.ledger { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; max-width: 720px; }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.ledger li:last-child { border-bottom: 1px solid var(--line); }
+.ledger .m { font-family: var(--mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger small { display: block; color: var(--muted); font-size: 14px; }
+.plain { margin: 0; max-width: 66ch; }
+
+.sources { border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.sources p { margin: 0; max-width: 90ch; }
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .pair { grid-template-columns: 1fr; }
+  main.wrap { gap: 44px; }
+}
+</style>
+
+<header class="wrap top">
+  <p class="eyebrow">VIODE parking lot, mid · left camera · our gate, 5 pictures · true camera motion</p>
+  <h1>Late Corners, Frame by Frame</h1>
+  <p class="lede">Our gate judges each corner by following it across 5 pictures. A part of the car that comes into view during those 5 pictures has no corners in the oldest one, so it is never judged. That is failure F-09. Below are the problem, the fix, and what the fix broke, each on the real pictures.</p>
+  <ul class="terms">
+    <li><b>Corner:</b> a point with sharp texture that can be found again in the next picture.</li>
+    <li><b>The test:</b> Dynam-SLAM's check. Move the corner's old 3D place by the camera's own motion. If the real place is too far off, call it moving.</li>
+    <li><b>The vote:</b> each corner takes the majority call of its 7 nearest corners on the same surface. A lone wrong call is outvoted.</li>
+    <li><b>Late corner:</b> a corner first found in pictures 2 to 4 of the 5, so its test spans fewer pictures.</li>
+  </ul>
+</header>
+
+<main class="wrap">
+
+  <section class="part" aria-labelledby="h-problem">
+    <div class="part-head">
+      <p class="eyebrow">The problem · 42.69 s</p>
+      <h2 id="h-problem">The rear window arrives too late to be tested</h2>
+      <p>The camera passes a green car that is driving. In a fifth of a second the car's rear window swings into view.</p>
+    </div>
+
+    <figure class="step">
+      <div class="step-head"><span class="num">1</span><h3>The 5 pictures the test uses</h3></div>
+      <div class="strip-scroll">
+        <ol class="strip">
+          <li><div class="frame"><img src="frames/a_window_0.jpg" width="752" height="480" alt="Oldest picture: the side of the green car, its rear window only a sliver at the left edge."></div><span class="t">42.49 s · oldest</span></li>
+          <li><div class="frame"><img src="frames/a_window_1.jpg" width="752" height="480" alt="Second picture: the rear window starts to show."></div><span class="t">42.54 s</span></li>
+          <li><div class="frame"><img src="frames/a_window_2.jpg" width="752" height="480" alt="Third picture: the rear window takes up a third of the view."></div><span class="t">42.59 s</span></li>
+          <li><div class="frame"><img src="frames/a_window_3.jpg" width="752" height="480" alt="Fourth picture: the rear window grows."></div><span class="t">42.64 s</span></li>
+          <li><div class="frame"><img src="frames/a_window_4.jpg" width="752" height="480" alt="Newest picture: the rear window fills the left half of the view."></div><span class="t">42.69 s · newest</span></li>
+        </ol>
+      </div>
+      <p class="what">The test compares the oldest picture with the newest. The pictures between are used to follow each corner, one step at a time.</p>
+    </figure>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">2</span><h3>Corners found in the oldest picture</h3></div>
+        <div class="frame"><img src="frames/a_found_oldest.jpg" width="1504" height="960" alt="The oldest picture with its corners in yellow, on the car's side, the pillar, and the ceiling. Almost none on the rear window."></div>
+        <ul class="legend"><li><span class="sw found"></span>corner found</li></ul>
+        <p class="count"><span class="n">1,109</span> corners, <span class="n">509</span> on the moving car.</p>
+        <p class="what">Only these can be followed and tested. The rear window is barely in this picture, so it has almost none.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">3</span><h3>Where they are now, and the test's call</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/a_tested_before.jpg" width="1504" height="960" alt="The newest picture. Tested corners sit along the car's right edge and on the background. The rear window has none."></div>
+        <ul class="legend"><li><span class="sw flag"></span>called moving</li><li><span class="sw still"></span>called still</li><li><span class="sw line"></span>true car outline</li></ul>
+        <p class="count"><span class="n">591</span> corners tested: <span class="n">123</span> called moving, <span class="n">468</span> still.</p>
+        <p class="what">The rear window now fills the left half of the picture, and not one corner on it was tested.</p>
+      </figure>
+    </div>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">4</span><h3>The area the gate hides</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/a_hidden_before.jpg" width="1504" height="960" alt="Only a strip along the car's right edge is shaded orange. The rear window is not hidden."></div>
+        <ul class="legend"><li><span class="sw mask"></span>hidden</li><li><span class="sw line"></span>true car outline</li></ul>
+        <p class="count"><span class="n">13.4%</span> of the car hidden.</p>
+        <p class="what">With no tested corners, the rear window has nothing to vote on, so it stays in the picture.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">5</span><h3>ORB-SLAM3 picks its corners again</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/a_again_before.jpg" width="1504" height="960" alt="The picture ORB-SLAM3 is given. Orange corners crowd the rear window."></div>
+        <ul class="legend"><li><span class="sw car"></span>on the moving car</li><li><span class="sw still"></span>on the still world</li></ul>
+        <p class="count"><span class="n">610</span> of <span class="n">1,200</span> corners on the moving car.</p>
+        <p class="what">With no gate at all it is 573. Here the gate hides nothing that matters.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-fix">
+    <div class="part-head">
+      <p class="eyebrow">The fix · same picture</p>
+      <h2 id="h-fix">Find corners in every picture, and test each one over the pictures it has</h2>
+      <p>Corners are now also found in pictures 2, 3 and 4. A corner within 3 pixels of one already being followed is the same corner found again, and is dropped. Each kept corner is tested from the picture where it first appeared.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">6</span><h3>The test's call, late corners included</h3><span class="when after">After the fix</span></div>
+        <div class="frame"><img src="frames/a_tested_after.jpg" width="1504" height="960" alt="The newest picture. Pink rings now cover the rear window: late corners called moving."></div>
+        <ul class="legend"><li><span class="sw flag"></span><span class="sw still"></span>tested over all 5</li><li><span class="sw ring-flag"></span><span class="sw ring-still"></span>late corner, shorter test</li></ul>
+        <p class="count"><span class="n">840</span> corners tested. <span class="n">249</span> are late: <span class="n">169</span> called moving, <span class="n">80</span> still.</p>
+        <p class="what">The corners tested over all 5 pictures are exactly the ones in step 3, with the same calls.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">7</span><h3>ORB-SLAM3 picks its corners again</h3><span class="when after">After the fix</span></div>
+        <div class="frame"><img src="frames/a_again_after.jpg" width="1504" height="960" alt="The picture ORB-SLAM3 is given. The rear window is blurred away and few orange corners remain."></div>
+        <ul class="legend"><li><span class="sw car"></span>on the moving car</li><li><span class="sw still"></span>on the still world</li></ul>
+        <p class="count"><span class="n">64</span> of <span class="n">661</span> corners on the moving car.</p>
+        <p class="what">The rear window is hidden: <span class="n">74.0%</span> of the car, against 13.4% before. F-09 is fixed at this moment.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-side">
+    <div class="part-head">
+      <p class="eyebrow">What the fix broke · 43.54 s</p>
+      <h2 id="h-side">Late corners outvote the full test on the seats</h2>
+      <p>Less than a second later the car fills the view. Its seats show through the rear window. This time the full test already covers them, and the late corners add to the vote.</p>
+    </div>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">8</span><h3>The newest picture</h3></div>
+        <div class="frame"><img src="frames/b_picture.jpg" width="1504" height="960" alt="The back of the green car fills the view. A white box marks the seats seen through the rear window."></div>
+        <p class="count">The moving car covers <span class="n">68%</span> of the picture.</p>
+        <p class="what">The white box is the close-up used in steps 9 to 12.</p>
+      </figure>
+      <div class="verdict" style="align-self: center;">
+        <p class="big">A late corner's test spans fewer pictures, so it sees less of the car's motion and misses it more often.</p>
+        <p>Here, <span class="n">99</span> of <span class="n">350</span> late corners (28%) are called still. Of the corners tested over all 5 pictures, <span class="n">70</span> of <span class="n">681</span> (10%) are.</p>
+      </div>
+    </div>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">9</span><h3>The test's call, close up</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/b_test_before.jpg" width="1504" height="960" alt="Close-up of the seats. Pink dots: nearly every tested corner is called moving."></div>
+        <ul class="legend"><li><span class="sw flag"></span>called moving</li><li><span class="sw still"></span>called still</li></ul>
+        <p class="count"><span class="n">611</span> called moving, <span class="n">70</span> still, in the whole picture.</p>
+        <p class="what">The seats move with the car, and the full test calls their corners moving.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">10</span><h3>The test's call, close up</h3><span class="when after">After the fix</span></div>
+        <div class="frame"><img src="frames/b_test_after.jpg" width="1504" height="960" alt="The same close-up. A cluster of teal rings sits on the seat backs: late corners called still."></div>
+        <ul class="legend"><li><span class="sw ring-flag"></span><span class="sw ring-still"></span>late corner</li></ul>
+        <p class="count">Plus <span class="n">350</span> late corners: <span class="n">251</span> moving, <span class="n">99</span> still.</p>
+        <p class="what">The teal rings cluster on the seat backs, right among the corners the full test called moving.</p>
+      </figure>
+    </div>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">11</span><h3>After the vote: the area hidden</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/b_vote_before.jpg" width="1504" height="960" alt="The close-up shaded orange all over: the whole seat area is hidden."></div>
+        <ul class="legend"><li><span class="sw mask"></span>hidden</li><li><span class="sw flip"></span>call turned by the vote</li></ul>
+        <p class="count"><span class="n">8</span> corners turned from moving to still by the vote.</p>
+        <p class="what">The whole seat area is hidden.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">12</span><h3>After the vote: the area hidden</h3><span class="when after">After the fix</span></div>
+        <div class="frame"><img src="frames/b_vote_after.jpg" width="1504" height="960" alt="The close-up shaded orange except for an outlined hole on the seat backs, where white rings mark corners the vote turned to still."></div>
+        <ul class="legend"><li><span class="sw mask"></span>hidden</li><li><span class="sw flip"></span>call turned by the vote</li></ul>
+        <p class="count"><span class="n">22</span> corners turned from moving to still by the vote.</p>
+        <p class="what">Where the teal rings cluster, they are the majority of the 7 nearest. The full test's corners there turn still, and a hole opens in the hidden area.</p>
+      </figure>
+    </div>
+
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">13</span><h3>ORB-SLAM3 picks its corners again</h3><span class="when">Before the fix</span></div>
+        <div class="frame"><img src="frames/b_again_before.jpg" width="1504" height="960" alt="The picture ORB-SLAM3 is given: the car blurred, a few orange corners at its left edge."></div>
+        <ul class="legend"><li><span class="sw car"></span>on the moving car</li><li><span class="sw still"></span>on the still world</li></ul>
+        <p class="count"><span class="n">75</span> of <span class="n">189</span> corners on the moving car.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">14</span><h3>ORB-SLAM3 picks its corners again</h3><span class="when after">After the fix</span></div>
+        <div class="frame"><img src="frames/b_again_after.jpg" width="1504" height="960" alt="The same, with a tight cluster of orange corners in the hole on the seat backs."></div>
+        <ul class="legend"><li><span class="sw car"></span>on the moving car</li><li><span class="sw still"></span>on the still world</li></ul>
+        <p class="count"><span class="n">176</span> of <span class="n">279</span> corners on the moving car.</p>
+        <p class="what">The hole is small, but the seats are full of texture. ORB-SLAM3 puts about a hundred corners in it.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-flight">
+    <div class="part-head">
+      <p class="eyebrow">Over the whole flight · no SLAM run</p>
+      <h2 id="h-flight">The gains and the losses cancel</h2>
+      <p>All 1,188 pictures of parking lot mid, scored against the true labels.</p>
+    </div>
+    <ul class="ledger">
+      <li><span>Corners left on cars, 48 crowded pictures<small>lower is better</small></span><span class="m">19.1% → 19.5%</span></li>
+      <li><span>Corners left on cars, every picture with a car<small>lower is better</small></span><span class="m">3.8% → 3.0%</span></li>
+      <li><span>Still world hidden, average<small>lower is better</small></span><span class="m">6.6% → 7.2%</span></li>
+      <li><span>Pictures losing over half the still world<small>lower is better</small></span><span class="m">12 → 9</span></li>
+      <li><span>Pictures with fewer corners on cars, and with more</span><span class="m">187 · 96</span></li>
+    </ul>
+    <p class="plain">Late corners help where a car part is new, like the rear window. They hurt where the full test already covers the area, like the seats. A change that fits both: add a late corner only where no corner is being followed within about 20 pixels. Late corners would then fill new areas only. It is not built or measured yet.</p>
+  </section>
+
+  <footer class="sources">
+    <p>Pictures: VIODE <code>parking_lot/mid</code>, left camera, 42.49 to 42.69 s and 43.34 to 43.54 s. Corners: OpenCV's ORB with ORB-SLAM3's settings, a stand-in for ORB-SLAM3's own picker. The test gets the true camera motion, so this is the gate's best case.</p>
+    <p>Before: <code>results/probes/2026-10-15_16/code_before_each_fix/window_test_before_F-09.py</code>. After: <code>src/ours/window_test.py</code> as of 2026-10-16. Every count on this page matches <code>results/region_score/2026-10-16_073837/</code> (before) and <code>2026-10-16_150917/</code> (after) for the same pictures.</p>
+    <p>The failure is logged as F-09 in <code>failures/failures.toml</code>, and the full reading is under F4-T3 in <code>docs/tasks/motion_gate_tasks.md</code>.</p>
+  </footer>
+</main>

@@ -1,0 +1,5 @@
+variant,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,refresh_points_on_car_pct
+history_marked,0 to 40,800,0.62,7.21,84.4,1.2,50,1.1
+history_marked,40 to 46,120,1.15,2.84,75.9,7.3,25,6.7
+history_marked,46 to 52,120,4.73,7.33,79.5,11.0,7,6.7
+history_marked,52 to 56,80,4.88,7.41,,0.5,10,0.0

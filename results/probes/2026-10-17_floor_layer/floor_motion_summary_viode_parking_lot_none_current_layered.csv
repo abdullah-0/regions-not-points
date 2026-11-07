@@ -1,0 +1,15 @@
+variant,flight,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,fit_tried_pct,widened_pct,fit_from_layers_pct,refresh_points_on_car_pct,kept_points_on_car_pct,floor_height_error_median_cm,up_error_median_deg
+current,viode_parking_lot_none,whole flight,1191,0.20,0.66,,0.3,99,99,0.0,0,0.0,0.0,2.0,0.44
+current,viode_parking_lot_none,0 to 10,200,0.05,0.43,,0.1,100,100,0.0,0,0.0,0.0,3.5,0.09
+current,viode_parking_lot_none,10 to 20,200,0.29,0.95,,0.5,100,100,0.0,0,0.0,0.0,3.3,0.49
+current,viode_parking_lot_none,20 to 30,200,0.40,0.77,,0.5,96,96,0.0,0,0.0,0.0,3.8,0.35
+current,viode_parking_lot_none,30 to 40,200,0.19,0.52,,0.1,100,100,0.0,0,0.0,0.0,1.0,0.34
+current,viode_parking_lot_none,40 to 50,200,0.15,0.41,,0.1,100,100,0.0,0,0.0,0.0,0.5,0.57
+current,viode_parking_lot_none,50 to 60,191,0.22,0.46,,0.4,100,100,0.0,0,0.0,0.0,2.0,0.67
+layered,viode_parking_lot_none,whole flight,1191,0.32,0.92,,0.3,100,100,0.2,100,0.0,0.0,4.2,2.17
+layered,viode_parking_lot_none,0 to 10,200,0.07,0.39,,0.1,100,100,0.0,100,0.0,0.0,4.0,0.06
+layered,viode_parking_lot_none,10 to 20,200,0.30,0.56,,0.5,100,100,0.0,100,0.0,0.0,5.2,0.69
+layered,viode_parking_lot_none,20 to 30,200,0.46,1.09,,0.5,100,100,0.0,100,0.0,0.0,9.6,1.96
+layered,viode_parking_lot_none,30 to 40,200,0.38,0.65,,0.1,100,100,0.0,100,0.0,0.0,7.4,2.21
+layered,viode_parking_lot_none,40 to 50,200,0.26,0.49,,0.1,100,100,0.0,100,0.0,0.0,1.4,2.36
+layered,viode_parking_lot_none,50 to 60,191,0.32,1.61,,0.4,100,100,1.0,100,0.0,0.0,3.0,2.58

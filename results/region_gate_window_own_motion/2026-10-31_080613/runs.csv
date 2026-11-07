@@ -1,0 +1,11 @@
+recording,run,tracked_fraction,ate_rmse_m,lost,timed_out
+kitti_odometry_01,1,1.0000,533.320,0,0
+kitti_odometry_01,2,1.0000,493.044,0,0
+kitti_odometry_01,3,1.0000,475.996,0,0
+kitti_odometry_01,4,1.0000,308.196,0,0
+kitti_odometry_01,5,1.0000,486.182,0,0
+kitti_odometry_01,6,1.0000,461.726,0,0
+kitti_odometry_01,7,1.0000,485.488,0,0
+kitti_odometry_01,8,1.0000,340.206,0,0
+kitti_odometry_01,9,1.0000,466.838,0,0
+kitti_odometry_01,10,1.0000,480.602,0,0

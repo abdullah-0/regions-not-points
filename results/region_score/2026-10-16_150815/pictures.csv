@@ -1,0 +1,8 @@
+recording,time_s,car_pixels_percent,no_gate_corners,no_gate_on_cars,their_gate_corners,their_gate_on_cars,ours_corners,ours_on_cars,ours_window_corners,ours_window_on_cars,labels_corners,labels_on_cars,their_gate_car_hidden_percent,their_gate_still_hidden_percent,ours_car_hidden_percent,ours_still_hidden_percent,ours_window_car_hidden_percent,ours_window_still_hidden_percent
+viode_parking_lot_high,20.00,8.3,833,122,755,56,707,8,702,3,692,0,28.4,0.0,65.7,7.6,71.9,15.1
+viode_parking_lot_high,30.55,16.6,1190,347,1179,204,1079,20,1066,3,1055,0,15.9,0.0,65.5,0.8,72.5,0.8
+viode_parking_lot_high,30.60,19.2,1162,404,1098,192,949,1,916,2,944,0,17.7,0.0,76.5,1.1,78.2,2.2
+viode_parking_lot_high,31.05,25.9,1187,612,999,342,550,7,541,8,601,0,36.1,0.1,80.6,20.4,80.6,20.7
+viode_parking_lot_high,42.59,41.7,1200,473,1181,473,748,110,651,88,636,0,11.1,0.1,72.4,13.4,72.2,19.5
+viode_parking_lot_high,52.04,17.3,1200,578,1164,353,545,58,491,3,788,0,35.4,0.6,96.8,39.1,99.9,29.1
+viode_parking_lot_high,52.09,17.6,1200,580,1200,414,933,197,866,179,797,0,32.8,0.3,87.2,20.3,90.0,22.3

@@ -1,0 +1,1 @@
+viode_city_day_high: pairs ported 1327, probe 1327; pairs differing by more than 0.01 cm: 0, largest difference 0.000 cm; refresh differs in 0 pairs; ported median 2.90 cm, worst 5% 23.78 cm, max 32.65 cm

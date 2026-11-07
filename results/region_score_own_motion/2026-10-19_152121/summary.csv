@@ -1,0 +1,6 @@
+recording,gate,pictures,crowded_pictures,on_cars_percent_crowded,corners_mean_crowded,on_cars_percent_with_car,still_corners_mean_crowded,still_corners_mean_with_car,still_hidden_percent_mean,still_hidden_percent_worst,pictures_over_20_percent_still_hidden
+viode_city_day_high,no_gate,1324,34,67.5,861,11.7,280,1036,,,
+viode_city_day_high,their_gate,1324,34,56.0,776,6.3,342,1093,0.5,9.5,0
+viode_city_day_high,ours,1324,34,17.4,521,2.5,430,1112,4.7,94.2,56
+viode_city_day_high,ours_window,1324,34,22.7,523,2.5,404,1105,15.5,99.9,433
+viode_city_day_high,labels,1324,34,0.0,387,0.0,387,1133,,,

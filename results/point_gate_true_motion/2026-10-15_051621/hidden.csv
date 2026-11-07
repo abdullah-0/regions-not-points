@@ -1,0 +1,9 @@
+recording,pictures,flagged_points_mean,flagged_points_largest,hidden_percent_mean,hidden_percent_largest
+viode_parking_lot_none,1192,2.1,77,0.16,2.3
+viode_parking_lot_low,1192,18.8,481,0.55,10.5
+viode_parking_lot_mid,1192,100.3,763,2.40,16.5
+viode_parking_lot_high,1192,139.1,739,3.16,15.2
+viode_city_day_none,1328,1.2,177,0.08,5.7
+viode_city_day_low,1328,1.6,183,0.10,6.0
+viode_city_day_mid,1328,15.7,374,0.39,7.8
+viode_city_day_high,1328,63.1,679,1.53,19.0

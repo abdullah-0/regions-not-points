@@ -1,0 +1,7 @@
+viode_parking_lot_high (LOCK_OUT_PAIRS 10): pairs 1191, frozen 1191
+  whole flight, fixed:  median 0.38, worst 5% 1.01, max 1.41 cm; pairs over 2 cm 0
+  whole flight, frozen: median 0.39, worst 5% 1.11, max 6.14 cm; pairs over 2 cm 18
+  widened: fixed 0, frozen 5; refreshed: fixed 1187, frozen 1191; longest run of refused fits 2
+  17.0-30.0 s: fixed median 0.42, worst 5% 1.05, max 1.16 cm; frozen median 0.42, worst 5% 1.05, max 1.16 cm
+  44.0-45.0 s: fixed median 0.46, worst 5% 0.90, max 0.91 cm; frozen median 1.22, worst 5% 5.10, max 6.14 cm
+  49.2-50.0 s: fixed median 0.35, worst 5% 0.47, max 0.48 cm; frozen median 3.07, worst 5% 5.07, max 5.13 cm

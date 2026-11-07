@@ -1,0 +1,7 @@
+variant,flight,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,fit_tried_pct,widened_pct,refresh_points_on_car_pct,kept_points_on_car_pct,floor_height_error_median_cm,up_error_median_deg
+trust_near,viode_parking_lot_high,whole flight,680,0.37,0.92,86.5,3.4,100,100,0.0,0.0,0.0,5.2,0.91
+trust_near,viode_parking_lot_high,0 to 10,200,0.08,0.44,86.2,3.9,100,100,0.0,0.0,0.0,3.9,0.05
+trust_near,viode_parking_lot_high,10 to 20,200,0.33,0.57,71.5,3.8,100,100,0.0,0.0,0.0,4.8,0.69
+trust_near,viode_parking_lot_high,20 to 30,200,0.54,1.05,40.7,0.7,99,99,0.0,0.1,0.1,8.6,1.88
+trust_near,viode_parking_lot_high,30 to 40,80,0.43,0.69,95.4,6.7,100,100,0.0,0.0,0.0,11.9,2.40
+trust_near,viode_parking_lot_high,crowded pairs,33,0.41,0.66,98.6,12.3,100,100,0.0,0.0,0.0,37.1,2.44

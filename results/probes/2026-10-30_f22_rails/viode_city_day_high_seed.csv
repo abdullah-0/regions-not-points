@@ -1,0 +1,10 @@
+way,time_s,tested_on_cars,called_on_cars,tested_still,called_still,car_corners_left,car_corners_no_gate,still_hidden_percent
+each_step,31.07,98,97,192,32,728,774,2.0
+each_step,31.37,294,294,106,13,127,1010,15.8
+each_step,54.91,83,77,523,98,533,615,14.8
+first_depth,31.07,9,7,184,28,738,774,0.9
+first_depth,31.37,143,131,96,1,473,1010,11.7
+first_depth,54.91,36,23,481,53,598,615,13.4
+mix,31.07,88,86,185,29,687,774,1.7
+mix,31.37,308,296,98,3,232,1010,12.4
+mix,54.91,79,66,515,87,529,615,13.8

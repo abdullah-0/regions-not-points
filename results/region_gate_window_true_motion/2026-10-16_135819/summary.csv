@@ -1,0 +1,5 @@
+recording,runs,lost,timed_out,median_ate_m,min_ate_m,max_ate_m,published
+viode_parking_lot_low,5,0,0,0.076,0.058,0.100,
+viode_city_day_low,5,0,0,0.053,0.042,0.062,
+viode_city_day_mid,5,0,0,0.050,0.046,0.067,
+viode_city_day_high,5,0,0,0.043,0.036,0.064,

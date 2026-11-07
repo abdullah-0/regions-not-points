@@ -1,0 +1,59 @@
+services:
+  uav:
+    build: .
+    image: uav-research:jazzy
+    container_name: uav
+    network_mode: host        # PX4, ROS 2, QGroundControl all talk over localhost
+    ipc: host
+    init: true                # tiny init as PID 1 reaps exited processes (no zombies)
+    mem_limit: 8g             # runaway sim gets killed inside the container, not the host desktop
+    memswap_limit: 8g         # equal to mem_limit: no swap, so it fails fast instead of thrashing
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - __NV_PRIME_RENDER_OFFLOAD=1          # hybrid-graphics laptop: render OpenGL on the NVIDIA GPU
+      - __GLX_VENDOR_LIBRARY_NAME=nvidia
+      - GZ_FUEL_CACHE_PATH=/home/ubuntu/gz_cache   # Fuel downloads go to the mounted host folder
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./ws:/home/ubuntu/uav_ws
+      - ./src:/home/ubuntu/src
+      - ./flight_logs:/home/ubuntu/PX4-Autopilot/build/px4_sitl_default/rootfs/log   # PX4 flight logs (.ulg) survive container removal
+      - ./gz_cache:/home/ubuntu/gz_cache     # Fuel cache survives container recreation; not under ~/.gz,
+                                             # since a mount there makes Docker create ~/.gz as root
+      - ./datasets:/home/ubuntu/datasets:ro  # public recordings (EuRoC, VIODE). Read-only: a run cannot alter them
+      - ./results:/home/ubuntu/results       # experiment output, kept on the host
+      - ./literature:/home/ubuntu/literature:ro   # papers and papers.toml. Read-only: a page build cannot alter them
+      - ./pages:/home/ubuntu/pages           # page builders and the pages they write (status, literature)
+      - ./notebooks:/home/ubuntu/notebooks   # notebooks that step through our method (D-28)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: sleep infinity
+
+  paper:
+    profiles: [paper]         # not started by `docker compose up`: session.sh paper runs it per build (D-41)
+    build:
+      context: .
+      dockerfile: paper.Dockerfile
+    image: uav-paper:texlive2023
+    network_mode: none        # a LaTeX build needs no network
+
+  rival:
+    profiles: [rival]         # not started by `docker compose up`: each DynaVINS run gets a fresh container (D-51)
+    build:
+      context: .
+      dockerfile: rival.Dockerfile
+    image: uav-rival:dynavins-melodic
+    network_mode: none        # roscore, the node and rosbag talk over the container's own loopback
+    volumes:
+      - ./datasets:/datasets:ro   # VIODE's original bags. Read-only: a run cannot alter them
+      - ./results:/results        # each run's path, kept on the host

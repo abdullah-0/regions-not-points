@@ -1,0 +1,17 @@
+variant,flight,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,refresh_points_on_car_pct
+current,viode_parking_lot_mid,whole flight,1191,0.42,11.80,37.8,3.8,66,8.8
+current,viode_parking_lot_mid,0 to 10,200,0.08,0.56,88.5,3.9,62,1.6
+current,viode_parking_lot_mid,10 to 20,200,0.29,0.97,100.0,0.6,100,0.0
+current,viode_parking_lot_mid,20 to 30,200,0.40,0.81,,0.5,96,0.0
+current,viode_parking_lot_mid,30 to 40,200,0.24,0.87,35.7,0.3,100,0.6
+current,viode_parking_lot_mid,40 to 50,200,2.09,9.29,29.3,8.6,30,39.3
+current,viode_parking_lot_mid,50 to 60,191,10.59,13.57,24.3,9.0,4,5.4
+current,viode_parking_lot_mid,crowded pairs,114,8.95,9.51,31.2,15.8,43,56.2
+history,viode_parking_lot_mid,whole flight,1191,1.01,5.03,78.7,2.3,40,2.2
+history,viode_parking_lot_mid,0 to 10,200,0.08,0.59,88.5,3.9,59,1.6
+history,viode_parking_lot_mid,10 to 20,200,1.06,2.98,100.0,0.3,3,0.0
+history,viode_parking_lot_mid,20 to 30,200,1.31,4.57,,0.5,56,0.0
+history,viode_parking_lot_mid,30 to 40,200,0.27,1.59,36.3,0.3,96,0.6
+history,viode_parking_lot_mid,40 to 50,200,2.73,4.26,77.2,9.4,18,7.9
+history,viode_parking_lot_mid,50 to 60,191,4.70,5.42,81.1,1.2,8,0.0
+history,viode_parking_lot_mid,crowded pairs,114,3.23,4.49,81.5,14.8,10,5.2

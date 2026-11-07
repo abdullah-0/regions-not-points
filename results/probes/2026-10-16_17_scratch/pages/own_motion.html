@@ -1,0 +1,268 @@
+<title>Own Motion, Frame by Frame</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: five moments of one flight in time order, each one real picture judged twice, side by side. */
+:root {
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --ink: #14202b;
+  --muted: #56646f;
+  --line: #d3dad7;
+  --accent: #1f5fbf;
+  --plate: #0a0f14;
+  --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Marks drawn on the camera pictures. The pictures are the same in both themes, so these are too. */
+  --dot-car: #ff8a2a;
+  --dot-still: #2fe0c2;
+  --dot-flag: #ff3d71;
+  --dot-found: #ffd23f;
+  --dot-white: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #172029; --ink: #e6ecef; --muted: #9aa8b3; --line: #2b3843;
+    --accent: #77adff; --plate: #05080b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #172029; --ink: #e6ecef; --muted: #9aa8b3; --line: #2b3843;
+  --accent: #77adff; --plate: #05080b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main.wrap { padding-block: 8px 72px; display: flex; flex-direction: column; gap: 56px; }
+
+.top { padding-block: 44px 8px; display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1.05; letter-spacing: -0.02em;
+  margin: 0; text-wrap: balance;
+}
+.lede { margin: 0; color: var(--muted); max-width: 66ch; font-size: 1.08rem; }
+
+.terms { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; max-width: 980px; }
+.terms li { margin: 0; font-size: 15px; color: var(--muted); min-width: 0; }
+.terms b { color: var(--ink); font-weight: 600; }
+
+.part { display: flex; flex-direction: column; gap: 22px; }
+.part-head { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 26px; }
+h2 {
+  font-family: var(--display); font-weight: 600;
+  font-size: clamp(1.45rem, 3.6vw, 1.95rem); line-height: 1.15; letter-spacing: -0.01em;
+  margin: 0; text-wrap: balance;
+}
+.part-head p { margin: 0; color: var(--muted); max-width: 66ch; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+.step { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.num { font-family: var(--mono); font-size: 13px; color: var(--accent); flex: none; }
+.step h3 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; line-height: 1.2; margin: 0; }
+.when { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.when.after { border-color: var(--accent); color: var(--accent); }
+.frame { background: var(--plate); border-radius: 6px; overflow: hidden; aspect-ratio: 752 / 480; max-width: 100%; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.count { margin: 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.n { font-family: var(--mono); font-weight: 500; }
+.what { margin: 0; color: var(--muted); font-size: 15px; max-width: 62ch; }
+
+.strip-scroll { overflow-x: auto; }
+.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; min-width: 640px; }
+.strip li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.strip .t { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.strip li:first-child .t, .strip li:last-child .t { color: var(--ink); }
+
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.sw.car { background: var(--dot-car); }
+.sw.still { background: var(--dot-still); }
+.sw.flag { background: var(--dot-flag); }
+.sw.found { background: var(--dot-found); }
+.sw.ring-flag { border: 2px solid var(--dot-flag); }
+.sw.ring-still { border: 2px solid var(--dot-still); }
+.sw.flip { width: 14px; height: 14px; border: 2px solid var(--muted); }
+.sw.mask { border-radius: 2px; background: var(--dot-car); opacity: 0.75; }
+.sw.line { border-radius: 0; height: 3px; width: 14px; background: var(--muted); }
+
+.verdict {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; max-width: 760px;
+}
+.verdict p { margin: 0; }
+.verdict .big { font-size: 1.12rem; }
+
+.ledger { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; max-width: 720px; }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.ledger li:last-child { border-bottom: 1px solid var(--line); }
+.ledger .m { font-family: var(--mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger small { display: block; color: var(--muted); font-size: 14px; }
+.plain { margin: 0; max-width: 66ch; }
+
+.sources { border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.sources p { margin: 0; max-width: 90ch; }
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .pair { grid-template-columns: 1fr; }
+  main.wrap { gap: 44px; }
+}
+</style>
+
+
+<header class="wrap top">
+  <p class="eyebrow">VIODE parking lot, mid · left camera · each picture compared with the one before</p>
+  <h1>Own Motion, Frame by Frame</h1>
+  <p class="lede">To decide whether a point moved, our method predicts where it would be if it stood still. That prediction needs the drone's own motion. Below, the same real pictures are judged twice: on the left with the true motion from the simulator, on the right with the motion our method measures by itself, as a real drone would have to.</p>
+  <ul class="terms">
+    <li><b>Own motion:</b> how far the drone moved and turned between two pictures. About 9 cm per picture here.</li>
+    <li><b>IMU:</b> the drone's motion sensor. Adding up its readings gives the own motion, but small errors pile up.</li>
+    <li><b>Refresh:</b> in a calm moment, the two cameras correct the IMU's estimate from points that look still.</li>
+    <li><b>Safety check:</b> a refresh that disagrees too much with the current estimate is refused.</li>
+  </ul>
+  <ul class="legend"><li><span class="sw flag"></span>called moving</li><li><span class="sw still"></span>called still</li><li><span class="sw line"></span>the moving car's true outline</li></ul>
+</header>
+
+<main class="wrap">
+
+  <section class="part" aria-labelledby="h-1">
+    <div class="part-head">
+      <p class="eyebrow">8.0 s</p>
+      <h2 id="h-1">A car in view, and the own motion is right</h2>
+      <p>A car crosses the view. Most of the picture is still, so refreshes keep the IMU on track.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">1a</span><h3>Judged with the true motion</h3><span class="when">from the simulator</span></div>
+        <div class="frame"><img src="frames/t008_0_true.jpg" width="1504" height="960" alt="A car crossing, its points pink, the background teal."></div>
+        <p class="count"><span class="n">261</span> of <span class="n">280</span> car points called moving.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">1b</span><h3>Judged with its own motion</h3><span class="when after">measured by our method</span></div>
+        <div class="frame"><img src="frames/t008_0_own.jpg" width="1504" height="960" alt="The same picture judged the same way."></div>
+        <p class="count"><span class="n">258</span> of <span class="n">280</span> car points called moving.</p>
+        <p class="what">The own motion is 0.3 cm off, against a true motion of 8.7 cm. The two pictures agree. This is the design working.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-2">
+    <div class="part-head">
+      <p class="eyebrow">43.0 s</p>
+      <h2 id="h-2">Cars fill the view, and nothing is calm</h2>
+      <p>A car close ahead covers 56% of the picture. In the last 2 seconds no picture pair was calm, so there was no refresh. The IMU runs alone and starts to drift.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">2a</span><h3>Judged with the true motion</h3><span class="when">from the simulator</span></div>
+        <div class="frame"><img src="frames/t043_0_true.jpg" width="1504" height="960" alt="The back of a green car close ahead, its points pink."></div>
+        <p class="count"><span class="n">472</span> of <span class="n">480</span> car points called moving.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">2b</span><h3>Judged with its own motion</h3><span class="when after">measured by our method</span></div>
+        <div class="frame"><img src="frames/t043_0_own.jpg" width="1504" height="960" alt="The same, still mostly pink."></div>
+        <p class="count"><span class="n">468</span> of <span class="n">480</span> car points called moving.</p>
+        <p class="what">The own motion is 1.4 cm off. Still good enough, but the error is growing.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-3">
+    <div class="part-head">
+      <p class="eyebrow">48.0 s</p>
+      <h2 id="h-3">The own motion locks onto the car</h2>
+      <p>The car drives slowly ahead. Its points now agree with the drifting estimate, so the picture looks calm, and a refresh is fitted to them. From here the own motion follows the car, not the drone.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">3a</span><h3>Judged with the true motion</h3><span class="when">from the simulator</span></div>
+        <div class="frame"><img src="frames/t048_0_true.jpg" width="1504" height="960" alt="The car's points pink, the walls teal."></div>
+        <p class="count"><span class="n">495</span> of <span class="n">509</span> car points called moving.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">3b</span><h3>Judged with its own motion</h3><span class="when after">measured by our method</span></div>
+        <div class="frame"><img src="frames/t048_0_own.jpg" width="1504" height="960" alt="The car's points teal: called still."></div>
+        <p class="count"><span class="n">2</span> of <span class="n">509</span> car points called moving.</p>
+        <p class="what">The own motion is 9.0 cm off, as large as the drone's whole motion (8.8 cm). It accepted 27 refreshes in the last 2 seconds, all fitted to the car. The car now looks still.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-4">
+    <div class="part-head">
+      <p class="eyebrow">50.0 s</p>
+      <h2 id="h-4">Everything flips: the car looks still, the walls look moving</h2>
+      <p>With the car's motion taken as the drone's own, still things now seem to move.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">4a</span><h3>Judged with the true motion</h3><span class="when">from the simulator</span></div>
+        <div class="frame"><img src="frames/t050_0_true.jpg" width="1504" height="960" alt="The car's points pink, the wall sign and the floor line teal."></div>
+        <p class="count"><span class="n">402</span> of <span class="n">405</span> car points called moving. <span class="n">98</span> still points called moving, mostly at the car's edges.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">4b</span><h3>Judged with its own motion</h3><span class="when after">measured by our method</span></div>
+        <div class="frame"><img src="frames/t050_0_own.jpg" width="1504" height="960" alt="The car's points teal, the wall sign B3 and the floor line pink."></div>
+        <p class="count"><span class="n">7</span> of <span class="n">405</span> car points called moving. <span class="n">189</span> still points called moving.</p>
+        <p class="what">The own motion is 9.4 cm off. The sign on the wall and the line on the floor are now called moving.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-5">
+    <div class="part-head">
+      <p class="eyebrow">55.0 s</p>
+      <h2 id="h-5">The car is gone, and the error stays</h2>
+      <p>No moving car is in view. Every picture pair is calm, and every refresh would now be correct.</p>
+    </div>
+    <div class="pair">
+      <figure class="step">
+        <div class="step-head"><span class="num">5a</span><h3>Judged with the true motion</h3><span class="when">from the simulator</span></div>
+        <div class="frame"><img src="frames/t055_0_true.jpg" width="1504" height="960" alt="A still parking garage, every point teal."></div>
+        <p class="count"><span class="n">0</span> of <span class="n">984</span> still points called moving.</p>
+      </figure>
+      <figure class="step">
+        <div class="step-head"><span class="num">5b</span><h3>Judged with its own motion</h3><span class="when after">measured by our method</span></div>
+        <div class="frame"><img src="frames/t055_0_own.jpg" width="1504" height="960" alt="The same garage, some points pink."></div>
+        <p class="count"><span class="n">52</span> of <span class="n">984</span> still points called moving.</p>
+        <p class="what">The own motion is 10.8 cm off. In the last 2 seconds, 40 pairs were calm and 0 refreshes were accepted. Each correct refresh disagrees with the wrong estimate, so the safety check refuses it. It never recovers.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="h-sum">
+    <div class="part-head">
+      <p class="eyebrow">The problem in one line</p>
+      <h2 id="h-sum">Our method measures its own motion from pictures that are full of a moving car</h2>
+    </div>
+    <div class="verdict">
+      <p class="big">When the car fills the view, the car's motion is taken as the drone's own. Then the car looks still and the walls look moving, and the safety check stops it from coming back.</p>
+      <p>Over the whole flight, our method catches 90% of nearby car points with the true motion, and 34% with its own. On parking lot high, 91% and 61%. Every result so far used the true motion.</p>
+    </div>
+    <p class="plain">The fixes planned for step A: refresh only from the regions our method calls still, so the car cannot feed the refresh; and a way back from lock-out, so that a long run of refused refreshes resets the estimate. Neither is built yet.</p>
+  </section>
+
+  <footer class="sources">
+    <p>Pictures: VIODE <code>parking_lot/mid</code>, left camera. Each picture is judged against the one before it with Dynam-SLAM's test as rebuilt here, at the 99 percent cut-off. Own motion: <code>src/motion_gate/camera_motion.py</code> (<code>ImuMotion</code>), run picture by picture from the start of the flight, as in <code>point_test_score.py --motion imu</code>.</p>
+    <p>Whole-flight figures: <code>results/point_test_score/2026-10-14_075421/</code> (own motion) against <code>2026-10-14_043424/</code> (true motion). The full reading is under F4-T2, Result (S4, so far), in <code>docs/tasks/motion_gate_tasks.md</code>.</p>
+  </footer>
+</main>

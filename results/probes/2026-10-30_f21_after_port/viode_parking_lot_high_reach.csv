@@ -1,0 +1,6 @@
+variant,time_s,ours_window_still_hidden_percent,ours_window_car_hidden_percent,ours_window_corners,ours_window_on_cars,no_gate_on_cars
+frozen,17.95,14.0,80.8,637,16,142
+reach_10,17.95,3.4,80.0,644,16,142
+reach_20,17.95,5.1,80.0,643,16,142
+reach_40,17.95,9.1,80.8,639,16,142
+share_20,17.95,5.1,80.0,643,16,142

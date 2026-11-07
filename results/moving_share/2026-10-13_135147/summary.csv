@@ -1,0 +1,9 @@
+recording,frames,pixels_mean_percent,pixels_largest_percent,printed_mean_percent,printed_largest_percent,corners_mean_percent,corners_largest_percent,frames_over_half_corners
+viode_parking_lot_none,1192,0.0,0.0,0.0,0.0,0.0,0.0,0
+viode_parking_lot_low,1192,0.5,13.1,0.5,13.1,2.0,51.7,1
+viode_parking_lot_mid,1192,8.9,68.6,8.9,68.6,9.6,72.2,48
+viode_parking_lot_high,1192,10.5,66.9,10.5,66.9,15.2,72.2,58
+viode_city_day_none,1328,0.0,0.0,0.0,0.0,0.0,0.0,0
+viode_city_day_low,1328,0.6,50.3,1.1,50.3,0.1,5.5,0
+viode_city_day_mid,1328,2.8,52.1,2.0,52.1,1.0,23.9,0
+viode_city_day_high,1328,8.4,98.8,8.4,98.8,7.5,100.0,34

@@ -1,0 +1,6 @@
+recording,gate,pictures,crowded_pictures,on_cars_percent_crowded,corners_mean_crowded,on_cars_percent_with_car,still_corners_mean_crowded,still_corners_mean_with_car,still_hidden_percent_mean,still_hidden_percent_worst,pictures_over_20_percent_still_hidden
+kitti_odometry_01,no_gate,1097,0,,,,,,,,
+kitti_odometry_01,their_gate,1097,0,,,,,,12.2,23.1,76
+kitti_odometry_01,ours,1097,0,,,,,,56.2,91.3,1067
+kitti_odometry_01,ours_window,1097,0,,,,,,62.3,95.7,1078
+kitti_odometry_01,labels,1097,0,,,,,,,,

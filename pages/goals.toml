@@ -1,0 +1,320 @@
+# The hand-written half of the status page. The other half is read from results/.
+# Rebuild the page after any edit here: scripts/session.sh page status
+
+title = "Paper One"
+target = "A stereo camera and IMU system on a UAV that keeps its position estimate when objects move in view."
+metric = "Every number is ATE in metres, the median over runs. Lower is better."
+gate_note = "Scored on every picture of a flight against VIODE's true labels, before any SLAM run. Every gate gets the true camera motion, so these are best cases (D-23, D-25). Corners come from OpenCV's ORB with ORB-SLAM3's settings. Crowded pictures: moving cars hold over half the corners with no gate. Lower is better in every column but one: more still corners left is better. The columns pull against each other: hiding more clears the car and costs still world. Still pixels hidden overstate the cost where the hidden still world is a plain wall or floor, with nothing to track; still corners left is what ORB-SLAM3 can use. Our gate is frozen at fix 1b (2026-10-16). Its failures are logged in failures/failures.toml."
+
+# Columns of the results tables, in order. One table per group.
+# role: guard (must not get worse), target (must get better), reference.
+
+[[recordings]]
+name = "euroc_mh_01_easy"
+label = "EuRoC MH_01_easy"
+group = "EuRoC"
+scene = "still scene"
+role = "guard"
+
+[[recordings]]
+name = "viode_parking_lot_none"
+label = "Parking lot, none"
+group = "VIODE parking lot"
+scene = "no moving cars"
+role = "reference"
+
+[[recordings]]
+name = "viode_parking_lot_low"
+label = "Parking lot, low"
+group = "VIODE parking lot"
+scene = "1 moving car"
+role = "reference"
+
+[[recordings]]
+name = "viode_parking_lot_mid"
+label = "Parking lot, mid"
+group = "VIODE parking lot"
+scene = "2 moving cars"
+role = "target"
+
+[[recordings]]
+name = "viode_parking_lot_high"
+label = "Parking lot, high"
+group = "VIODE parking lot"
+scene = "6 moving cars"
+role = "target"
+
+[[recordings]]
+name = "viode_city_day_none"
+label = "City by day, none"
+group = "VIODE city by day"
+scene = "no moving cars"
+role = "reference"
+
+[[recordings]]
+name = "viode_city_day_low"
+label = "City by day, low"
+group = "VIODE city by day"
+scene = "1 moving car"
+role = "reference"
+
+[[recordings]]
+name = "viode_city_day_mid"
+label = "City by day, mid"
+group = "VIODE city by day"
+scene = "3 moving cars"
+role = "target"
+
+[[recordings]]
+name = "viode_city_day_high"
+label = "City by day, high"
+group = "VIODE city by day"
+scene = "11 moving cars"
+role = "target"
+
+# kind: baseline, rival, oracle, or ours.
+# An oracle uses the answer key. It shows in the results tables and stays out of the target ladder.
+# experiment: the folder in results/ once a system has been run here. Its measured and published
+# numbers then come from that folder's summary.csv. Until then, published numbers are typed below.
+
+[[systems]]
+name = "ORB-SLAM3"
+kind = "baseline"
+experiment = "baseline_viode"
+published_source = "ORB-SLAM3 paper, Table II (EuRoC). DynaVINS++ paper, Table II (VIODE)."
+
+[[systems]]
+name = "ORB-SLAM3 + true labels (ceiling)"
+kind = "oracle"
+experiment = "oracle_gate"
+
+[[systems]]
+name = "ORB-SLAM3 + Dynam-SLAM's test, true motion (best case)"
+kind = "oracle"
+experiment = "point_gate_true_motion"
+
+[[systems]]
+name = "ORB-SLAM3 + our gate, 1 picture pair, true motion (best case)"
+kind = "oracle"
+experiment = "region_gate_pair_true_motion"
+
+[[systems]]
+name = "ORB-SLAM3 + our gate, 5 pictures, true motion (best case)"
+kind = "oracle"
+experiment = "region_gate_window_true_motion"
+
+[[systems]]
+name = "VINS-Fusion"
+kind = "rival"
+published_source = "ORB-SLAM3 paper, Table II (EuRoC). DynaVINS++ paper, Table II (VIODE)."
+
+[systems.published]
+euroc_mh_01_easy = "0.166"
+viode_parking_lot_none = "0.121"
+viode_parking_lot_low = "0.121"
+viode_parking_lot_mid = "0.212"
+viode_parking_lot_high = "0.300"
+viode_city_day_none = "0.150"
+viode_city_day_low = "0.203"
+viode_city_day_mid = "0.234"
+viode_city_day_high = "0.373"
+
+[[systems]]
+name = "DynaVINS"
+kind = "rival"
+published_source = "DynaVINS++ paper, Table II. Its own paper prints lower numbers: 0.049, 0.042, 0.064, 0.042."
+
+[systems.published]
+viode_parking_lot_none = "0.079"
+viode_parking_lot_low = "0.123"
+viode_parking_lot_mid = "0.095"
+viode_parking_lot_high = "0.148"
+viode_city_day_none = "0.171"
+viode_city_day_low = "0.178"
+viode_city_day_mid = "0.206"
+viode_city_day_high = "0.285"
+
+[[systems]]
+name = "DynaVINS++"
+kind = "rival"
+published_source = "DynaVINS++ paper, Table II."
+
+[systems.published]
+viode_parking_lot_none = "0.106"
+viode_parking_lot_low = "0.091"
+viode_parking_lot_mid = "0.083"
+viode_parking_lot_high = "0.091"
+viode_city_day_none = "0.149"
+viode_city_day_low = "0.129"
+viode_city_day_mid = "0.136"
+viode_city_day_high = "0.168"
+
+[[systems]]
+name = "STAG-VIO"
+kind = "rival"
+published_source = "STAG-VIO preprint, Table 1. One camera or two is not confirmed."
+
+[systems.published]
+viode_parking_lot_none = "0.099"
+viode_parking_lot_low = "0.160"
+viode_parking_lot_mid = "0.204"
+viode_parking_lot_high = "0.094"
+viode_city_day_none = "0.107"
+viode_city_day_low = "0.156"
+viode_city_day_mid = "0.138"
+viode_city_day_high = "0.204"
+
+[[systems]]
+name = "Our method"
+kind = "ours"
+tag = "built and frozen in src/ours/; 10 runs with its own motion on every VIODE flight by day and on EuRoC (2026-10-17 to 23, results/region_gate_window_own_motion/), from several sessions; the final table is M1 in the paper spec"
+
+# state: done, next, or later.
+
+[[milestones]]
+title = "The bench flies a simulated drone"
+state = "done"
+note = "2026-10-09"
+
+[[milestones]]
+title = "ORB-SLAM3 runs on a recording, with the live map viewer"
+state = "done"
+note = "2026-10-11"
+
+[[milestones]]
+title = "Experiment pipeline: convert, run, score, table"
+state = "done"
+note = "2026-10-11"
+
+[[milestones]]
+title = "Baseline measured on VIODE parking lot"
+state = "done"
+note = "2026-10-11"
+
+[[milestones]]
+title = "Baseline measured on all three VIODE places"
+state = "later"
+note = "Parking lot and city by day are done. City by night is not downloaded and is not in the paper plan (F6)."
+
+[[milestones]]
+title = "One rival runs on our bench"
+state = "done"
+note = "2026-11-03 (D-51, D-53), one session, parking lot mid / high, 10 runs each: DynaVINS 0.064 / 0.046 m, VINS-Fusion alone 0.856 / 0.278, ORB-SLAM3 alone 0.255 / 0.202, ours 0.206 / 0.156. DynaVINS leads by its own method, not its base. Its code is the only rival code found."
+
+[[milestones]]
+title = "We know how the two closest rivals work"
+state = "later"
+note = "Task F1-T2, planned, not started."
+
+[[milestones]]
+title = "Gap statement: the one problem we solve"
+state = "done"
+note = "Agreed on 2026-10-16 (D-29): a region-level check for moving objects, for drones with two cameras and an IMU, with no trained model and with its own camera motion. Novelty check on 2026-10-18 (literature page): every piece has an ancestor, the closest is Long 2023 (depth camera and IMU, indoors); the whole combination was not found, so the measurements carry the paper."
+
+[[milestones]]
+title = "The answer key and the ceiling: moving cars hidden by the true labels"
+state = "done"
+note = "2026-10-13. Parking lot mid falls from 0.364 to 0.137 m and high from 0.287 to 0.113 m. That is the most a gate that hides pixels can win."
+
+[[milestones]]
+title = "Dynam-SLAM's test for moving points, rebuilt and measured here"
+state = "next"
+note = "Task F4-T2, started 2026-10-14, done except S4 (its own camera motion from the IMU, which locks onto cars in long crowded stretches). Scored against the true labels with the true path: within 10 m it catches 85 to 99 percent of the points on moving cars, beyond 10 m almost none. With the true motion in front of ORB-SLAM3 (2026-10-15): city by day mid falls from 0.086 to 0.061 m, but parking lot mid gets worse (0.364 to 0.435 m) and high does not move. On KITTI drive 0047, given our own motion (2026-11-01): 4.8 percent of the still world hidden and 34.1 percent of the moving vehicles."
+
+[[milestones]]
+title = "First version of our method"
+state = "done"
+note = "Decisions by region (F4-T3), built 2026-10-15 to 16; our own camera motion from the floor and ceiling (D-31, D-32), frozen 2026-10-17; the 5-picture test with our own motion (D-35), 2026-10-17. Since then: a clamped disparity counts as no depth (D-37, 2026-10-23), starting in motion (D-44) and the 20 px reach (D-45), 2026-10-30. Part 2, the UAV case (F4-T4), not started."
+
+[[milestones]]
+title = "Our method beats ORB-SLAM3 as measured here"
+state = "next"
+note = "Step 1 of the target. On both target flights, with its own motion, 10 runs: parking lot mid 0.242 against 0.364 m (2026-10-17) and high 0.141 against 0.287 m (2026-10-19); in one session on 2026-10-23, mid 0.159 against 0.456, every run below the best run alone. In one session on 2026-11-02, 10 runs each: mid 0.218 against 0.435 alone, high 0.152 against 0.342, every run of ours below the best alone. The guard of D-16 fails: on EuRoC MH_01_easy it costs about 1.2 cm in the same session (0.052 against 0.040 m), because our method hides about 5 percent of a still real scene (F-20). D-37 removed the start-up freezes, not the cost. F-20 is open and is reported as a limit."
+
+[[milestones]]
+title = "Our method beats the rivals on our bench"
+state = "later"
+note = "Step 2 of the target. Not reached: DynaVINS is three to four times more accurate on parking lot mid and high (2026-11-03). Our masks in front of DynaVINS (D-54, 2026-11-04, one session, 10 runs each) do not help it: parking lot mid about the same (0.061 to 0.079 m against 0.063 to 0.077), high worse by 2.3 cm (0.069 and 0.075 against 0.046 and 0.052, the same half of the pictures against the same half). In front of VINS-Fusion, DynaVINS's base (M9, 2026-11-04, one session), they help on every half: 0.856 to 0.103 m on mid, 0.278 to 0.145 m on high. Since D-55 the paper presents the mask, not a SLAM improvement."
+
+[[milestones]]
+title = "Real pictures: KITTI"
+state = "next"
+note = "Task F5-T1 (D-36), ORB-SLAM3 on two cameras. Drive 01: alone 14.98 m and 1.82 percent drift; with our masks 478.3 m and 54.2 percent, because our own motion grows too sure of its speed on a bridge and the masks then cover the road (F-25, 2026-10-31). Drive 0047, a motorway in a traffic jam, without SLAM (2026-11-01): with our own motion our method hides 65.8 percent of the still world; with the true motion 3.3 to 7.8 percent (F-26). So the region rules hold on real pictures and our own motion breaks them at road speed. With ORB-SLAM3 on drive 0047 (2026-11-02, 10 runs each, none lost): alone 19.66 m, with our masks from the true motion 5.80 m. Claim scoped to simulation at drone speeds (D-50)."
+
+[[milestones]]
+title = "Final tables: ten runs, every place"
+state = "later"
+note = "Decision D-15. A first full table with our own motion, 10 runs on every VIODE flight by day and on EuRoC, was run on 2026-10-19: gains on the four flights with many cars, no harm on the four with few or none, harm on EuRoC. It is run once more at the end, alone and ours alternating in one session, with the method as frozen (M1 and M1b in docs/tasks/paper_draft_tasks.md)."
+
+[[milestones]]
+title = "Paper draft"
+state = "next"
+note = "For Robotics and Autonomous Systems (D-49). Draft in paper/main.tex since 2026-11-02 (F6): text where results exist, placeholder boxes where they do not. The missing results and Abdullah's open calls (claim scope first) are in docs/tasks/paper_draft_tasks.md."
+
+[[open_problems]]
+title = "Our baseline is far better than the one printed in papers"
+detail = "On city by day ORB-SLAM3 measures 0.05 to 0.09 m here. Papers print 0.2 to 0.4 m and lost. It also beats every number printed for the rivals in that place. In 40 VIODE runs it never lost track. Their ORB-SLAM3 settings, their data version, or their scoring could explain it. None is checked."
+
+[[open_problems]]
+title = "The harm from moving cars shows in one place only"
+detail = "Parking lot: the error rises four to five times on mid and high. City by day: it barely moves. A first lead from the true labels: in the parking lot, moving cars hold more than half the corner points for up to 1.8 s on end. In the city the longest such stretch is 0.8 s. City high still has 34 such frames and no harm, so this is not the whole answer."
+
+[[open_problems]]
+title = "Hiding the cars does not win everything back"
+detail = "With the true labels the parking lot error stays at 0.137 m (mid) and 0.113 m (high), against 0.056 m with no cars at all. A hidden car leaves a hole of up to two thirds of the picture, and nothing can be tracked there. No gate that hides pixels can beat these numbers."
+
+[[open_problems]]
+title = "ORB-SLAM3 hangs at start-up in some runs"
+detail = "2 of 20 VIODE runs froze before the first map in the first experiment, and 1 of 60 on 2026-10-13. They count as lost. With the laptop in power-saver mode it froze in 3 of 3, so CPU speed plays a part. Timed runs now use a performance hold."
+
+[[open_problems]]
+title = "The power mode of the baseline is not recorded"
+detail = "The baseline was measured before the power mode was pinned. The two flights with no moving cars, run again under the hold, land inside the baseline's spread (0.056 against 0.069 m, 0.054 against 0.053 m), so the old numbers stand for now."
+
+[[open_problems]]
+title = "One run in 40 was bent by a false loop closure"
+detail = "Parking lot low, cars hidden: one run scored 7.089 m while tracking every frame. ORB-SLAM3 took two look-alike spots for the same place and bent the path to join them. The median hides it. The rule for a failed run (D-15) does not catch it."
+
+[[open_problems]]
+title = "The IMU noise values for VIODE are assumed"
+detail = "They are EuRoC's values, used as a starting point and never tuned."
+
+[[open_problems]]
+title = "Five runs is a small sample"
+detail = "Any number that goes into the paper needs ten runs (D-15). On 2026-10-17 two sets of 5 runs of the same masks gave 0.131 and 0.290 m on parking lot mid, and two sets of the true-motion masks 0.266 and 0.297 (failure F-19). Decisions now use 10 runs, and a set that does not fit is repeated first."
+
+[[open_problems]]
+title = "City by night is not measured"
+detail = "Two of VIODE's three places are done."
+
+[[open_problems]]
+title = "No rival has run here"
+detail = "The same method is printed with different numbers in different papers, so rivals must be run on our bench before any comparison counts."
+
+[[open_problems]]
+title = "Hiding point by point cannot clear a car that fills the view"
+detail = "Dynam-SLAM's test as a gate, even with the true motion: parking lot mid 0.435 m against 0.364 alone, high 0.286 against 0.287, while hiding whole cars gives 0.137 and 0.113. ORB-SLAM3 picks a fixed number of corners per picture, so when some on a car are hidden it picks the next ones on the same car: cars still hold 53 percent of the corners in crowded pictures, against 62 before. This is the case for deciding by region."
+
+[[open_problems]]
+title = "Our own camera motion holds in the parking lot, and is rough in the city"
+detail = "Our method must find the drone's own motion itself. From the IMU with refreshes from every still corner, it locked onto cars that crowd the view in the parking lot. Since 2026-10-17 (D-31, Abdullah's idea) it rests on the floor and ceiling, found once with the gravity the IMU feels and remembered: worst 5 percent of picture pairs 1.28 cm on parking lot mid and 1.11 cm on high, against 11.80 and 12.23 before. The ceiling does most of the work: the floor has almost no corners of its own. Outdoors there is no ceiling and the road is too far for sharp depth, so the city falls back to the old refresh, which is rough there (about 5 cm, 23.8 cm on city high, failure F-18). It is frozen for now (D-32). In front of ORB-SLAM3 with the 1-pair test (2026-10-17), most of the gain is lost: parking lot mid 0.346 m and high 0.263 m, against 0.266 and 0.225 with the true motion and 0.364 and 0.287 alone."
+
+[[open_problems]]
+title = "Our gate clears the car, but hides some still world too"
+detail = "Scored without SLAM on parking lot mid: no picture loses over half the still world with 1 picture pair, and 12 do with 5 pictures, but 85 and 127 pictures lose over a fifth. The main causes: a car and the floor in one depth piece, false movers at the car's edge, a fast turn at 25 s, and car parts that come into view with no history yet. Six failures are open in failures/failures.toml. ORB-SLAM3 still gains on both harmful flights. With 5 pictures: parking lot mid 0.215 m against 0.364 alone, high 0.165 against 0.287. About a third of the gap to the ceiling is still open on each."
+
+[[open_problems]]
+title = "Our own motion fails on real road pictures"
+detail = "On KITTI, once the car leaves the crawl (20 to 53 km/h), our own motion grows too sure of its speed and refuses the refreshes that would fix it (F-25, F-26). Five probes found no safe fix (2026-10-31), so it is reported as a limit. It holds on all eight VIODE flights."
+
+[[open_problems]]
+title = "Our method costs about 1.2 cm on EuRoC"
+detail = "EuRoC has nothing moving, so whatever our method hides is still world: about 5 percent of it, from wrong stereo depth near the ground and thin railings at depth edges (F-20). In one session: 0.052 against 0.040 m alone."
+
+[[open_problems]]
+title = "ORB-SLAM3 on KITTI drive 01 is above ORB-SLAM2's printed number"
+detail = "14.78 m against 10.4 printed for ORB-SLAM2. ORB-SLAM3's own settings give the same, and two 2026 preprints print ORB-SLAM3 near ours there. Reported with its checks, not chased (D-42); on KITTI only same-bench comparisons are claimed."
+
+[[next_steps]]
+title = "The final table"
+detail = "Every VIODE flight by day and EuRoC, ORB-SLAM3 alone and ours alternating in one session, 10 runs each, with the method frozen on 2026-11-04 (D-56) (M1); the other columns on the four crowded flights at 10 runs (M1b)."

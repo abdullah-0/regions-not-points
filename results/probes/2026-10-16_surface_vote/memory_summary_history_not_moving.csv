@@ -1,0 +1,9 @@
+variant,window_s,pairs,own_error_median_cm,own_error_worst5_cm,car_points_caught_pct,still_points_flagged_pct,refreshed_pct,refresh_points_on_car_pct
+history,0 to 40,800,0.50,3.61,84.4,1.2,54,1.0
+history,40 to 46,120,1.06,3.12,76.5,7.5,28,7.4
+history,46 to 52,120,3.91,5.24,78.5,10.0,7,10.5
+history,52 to 56,80,4.54,5.52,,0.2,10,0.0
+not_moving,0 to 40,800,0.35,1.66,84.4,1.2,63,0.9
+not_moving,40 to 46,120,1.47,3.39,73.6,7.3,26,7.9
+not_moving,46 to 52,120,5.29,8.73,52.3,17.7,26,13.1
+not_moving,52 to 56,80,4.58,6.68,,0.5,15,0.0

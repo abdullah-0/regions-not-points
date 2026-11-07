@@ -1,0 +1,9 @@
+variant,time_s,ours_window_still_hidden_percent,ours_window_car_hidden_percent,ours_window_corners,ours_window_on_cars,no_gate_on_cars
+before_d45,31.02,45.9,85.6,876,77,674
+before_d45,31.07,34.8,86.8,800,59,774
+before_d45,31.12,23.4,86.2,798,190,855
+before_d45,54.91,25.1,82.0,1145,129,615
+share_20,31.02,4.3,27.8,1200,614,674
+share_20,31.07,2.0,29.0,1187,728,774
+share_20,31.12,23.4,86.2,798,190,855
+share_20,54.91,14.8,16.1,1200,533,615

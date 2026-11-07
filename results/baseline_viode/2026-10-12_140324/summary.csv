@@ -1,0 +1,5 @@
+recording,runs,lost,timed_out,median_ate_m,min_ate_m,max_ate_m,published
+viode_city_day_none,5,0,0,0.053,0.047,0.070,0.302
+viode_city_day_low,5,0,0,0.050,0.037,0.063,0.419
+viode_city_day_mid,5,0,0,0.086,0.063,0.099,0.217
+viode_city_day_high,5,0,0,0.060,0.052,0.068,lost
