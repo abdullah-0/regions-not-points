@@ -1194,3 +1194,39 @@ name = "SLAMFuse (Radulov 2024)"
 cite = "Radulov, Zhang, Bujanca, Ye, Luján. A Framework for Reproducible Benchmarking and Performance Diagnosis of SLAM Systems. arXiv 2410.04242, 2024."
 why = "A search summary of 2026-10-30 gave it an ORB-SLAM3 number on KITTI. Checked in the paper: its 1.243 m is on Newer College, and on KITTI it shows only a chart of error over path length, no number per drive. Its remark on drive 01 is about the LiDAR systems."
 state = "PDF saved as 2024 Radulov - A Framework for Reproducible Benchmarking and Performance Diagnosis of SLAM Systems.pdf. KITTI section read 2026-10-30. Nothing for our KITTI question."
+
+[[leads]]
+name = "SGM (Hirschmüller 2008)"
+cite = "Hirschmüller. Stereo Processing by Semi-Global Matching and Mutual Information. IEEE TPAMI 30(2):328-341, 2008. DOI 10.1109/TPAMI.2007.1166."
+why = "Cited in the paper's Method for the stereo matcher (OpenCV's StereoSGBM)."
+state = "PDF saved 2026-11-07 from DLR eLib as 2008 Hirschmuller - Stereo Processing by Semi-Global Matching and Mutual Information.pdf; first page checked. Not read for lessons."
+
+[[leads]]
+name = "Lucas-Kanade (1981)"
+cite = "Lucas, Kanade. An Iterative Image Registration Technique with an Application to Stereo Vision. IJCAI 1981, pp. 674-679."
+why = "Cited in the paper's Method for corner following."
+state = "PDF saved 2026-11-07 from the IJCAI proceedings as 1981 Lucas - An Iterative Image Registration Technique with an Application to Stereo Vision.pdf; first page checked. Not read for lessons."
+
+[[leads]]
+name = "Pyramidal Lucas-Kanade (Bouguet 2000)"
+cite = "Bouguet. Pyramidal Implementation of the Lucas Kanade Feature Tracker: Description of the algorithm. Intel Microprocessor Research Labs, technical report, 2000."
+why = "The pyramid version OpenCV's calcOpticalFlowPyrLK implements; may be cited beside Lucas-Kanade 1981."
+state = "PDF saved 2026-11-07 from a Stanford course page as 2000 Bouguet - Pyramidal Implementation of the Lucas Kanade Feature Tracker, Description of the algorithm.pdf; first page checked. Not read for lessons."
+
+[[leads]]
+name = "IMU preintegration (Forster 2017)"
+cite = "Forster, Carlone, Dellaert, Scaramuzza. On-Manifold Preintegration for Real-Time Visual-Inertial Odometry. IEEE T-RO 33(1):1-21, 2017. arXiv 1512.02363."
+why = "Cited in the paper's ego-motion section for preintegrating the IMU between pictures."
+state = "PDF saved 2026-11-07 from arXiv (v3) as 2017 Forster - On-Manifold Preintegration for Real-Time Visual-Inertial Odometry.pdf; first page checked. Not read for lessons."
+
+[[leads]]
+name = "ORB (Rublee 2011)"
+cite = "Rublee, Rabaud, Konolige, Bradski. ORB: An efficient alternative to SIFT or SURF. ICCV 2011, pp. 2564-2571. DOI 10.1109/ICCV.2011.6126544."
+why = "Cited in the paper's Method for the corners."
+state = "Saved by Abdullah 2026-11-08 as 2011 Rublee - ORB, An Efficient Alternative to SIFT or SURF.pdf; first page checked, Crossref matches. In references.bib. Not read for lessons."
+
+[[leads]]
+name = "EuRoC (Burri 2016)"
+cite = "Burri, Nikolic, Gohl, Schneider, Rehder, Omari, Achtelik, Siegwart. The EuRoC micro aerial vehicle datasets. IJRR 35(10):1157-1163, 2016. DOI 10.1177/0278364915620033."
+why = "The dataset paper for MH_01_easy, our real drone guard."
+state = "Saved by Abdullah 2026-11-08 as 2016 Burri - The EuRoC Micro Aerial Vehicle Datasets.pdf; first page checked, Crossref matches. In references.bib. Not read for lessons."

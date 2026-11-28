@@ -1,0 +1,10 @@
+recording,alone_median_m,ours_median_m,alone_runs,ours_runs,lost_alone_ours,mann_whitney_p_two_sided,share_of_pairs_ours_lower
+euroc_mh_01_easy,0.041,0.055,10,10,0/3,0.0002,0.00
+viode_parking_lot_none,0.048,0.061,10,10,0/0,0.0310,0.21
+viode_parking_lot_low,0.082,0.081,10,10,0/0,0.8498,0.53
+viode_parking_lot_mid,0.437,0.241,10,10,0/0,0.0002,1.00
+viode_parking_lot_high,0.324,0.198,10,10,0/0,0.0002,1.00
+viode_city_day_none,0.044,0.047,10,10,0/0,0.3827,0.38
+viode_city_day_low,0.052,0.050,10,10,0/0,0.5449,0.58
+viode_city_day_mid,0.068,0.063,10,10,0/0,0.8499,0.53
+viode_city_day_high,0.054,0.054,10,10,0/0,0.7910,0.46

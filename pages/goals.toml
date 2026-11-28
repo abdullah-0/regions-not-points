@@ -243,8 +243,8 @@ note = "Task F5-T1 (D-36), ORB-SLAM3 on two cameras. Drive 01: alone 14.98 m and
 
 [[milestones]]
 title = "Final tables: ten runs, every place"
-state = "later"
-note = "Decision D-15. A first full table with our own motion, 10 runs on every VIODE flight by day and on EuRoC, was run on 2026-10-19: gains on the four flights with many cars, no harm on the four with few or none, harm on EuRoC. It is run once more at the end, alone and ours alternating in one session, with the method as frozen (M1 and M1b in docs/tasks/paper_draft_tasks.md)."
+state = "next"
+note = "Decision D-15. A first full table with our own motion, 10 runs on every VIODE flight by day and on EuRoC, was run on 2026-10-19: gains on the four flights with many cars, no harm on the four with few or none, harm on EuRoC. It was run once more with the method as frozen, alone then ours per flight in one sitting (M1, done 2026-11-07 and 2026-11-08, results/final_table_m1/): gains on parking lot mid (0.437 to 0.241 m) and high (0.324 to 0.198), level on the other six VIODE flights (the city gains did not hold), 1.4 cm worse on EuRoC with 3 of 10 start-up freezes. M1b is left (docs/tasks/paper_draft_tasks.md)."
 
 [[milestones]]
 title = "Paper draft"
@@ -317,4 +317,4 @@ detail = "14.78 m against 10.4 printed for ORB-SLAM2. ORB-SLAM3's own settings g
 
 [[next_steps]]
 title = "The final table"
-detail = "Every VIODE flight by day and EuRoC, ORB-SLAM3 alone and ours alternating in one session, 10 runs each, with the method frozen on 2026-11-04 (D-56) (M1); the other columns on the four crowded flights at 10 runs (M1b)."
+detail = "M1 is done (every VIODE flight by day and EuRoC, ORB-SLAM3 alone and ours, 10 runs each, method frozen, D-56). Left: the other columns on the four crowded flights at 10 runs (M1b)."

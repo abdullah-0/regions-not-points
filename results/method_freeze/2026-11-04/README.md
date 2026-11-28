@@ -1,6 +1,6 @@
 # Method freeze, 2026-11-04 (D-56)
 
-The method as it stood on 2026-11-04 is the paper's method. These checksum lists are its record until the first commit of the repository in `Paper One/`. All 16 method files matched commit `1248728` of a short-lived repository in `src/`, removed the same day when git moved to `Paper One/`.
+The method as it stood on 2026-11-04 is the paper's method. Its record is commit `e2ef176` of the repository in `Paper One/` (the first commit, made 2026-11-07): all 27 files in these checksum lists match it, checked 2026-11-07. Before that commit the lists were the only record; all 16 method files had matched commit `1248728` of a short-lived repository in `src/`, removed on 2026-11-04 when git moved to `Paper One/`.
 
 | File | Holds |
 |---|---|

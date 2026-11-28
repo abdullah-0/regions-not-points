@@ -1,0 +1,28 @@
+recording,mask,moving_hidden_percent,moving_missed_percent,still_hidden_percent,precision_percent
+euroc_mh_01_easy,Dynam-SLAM's test,,,1.2,0.0
+euroc_mh_01_easy,"ours, one pair",,,1.2,0.0
+euroc_mh_01_easy,"ours, five images",,,3.4,0.0
+viode_parking_lot_none,Dynam-SLAM's test,,,0.1,0.0
+viode_parking_lot_none,"ours, one pair",,,0.2,0.0
+viode_parking_lot_none,"ours, five images",,,0.6,0.0
+viode_parking_lot_low,Dynam-SLAM's test,51.0,49.0,0.1,67.2
+viode_parking_lot_low,"ours, one pair",80.9,19.1,0.7,37.9
+viode_parking_lot_low,"ours, five images",80.2,19.8,1.2,26.2
+viode_parking_lot_mid,Dynam-SLAM's test,19.8,80.2,0.2,92.3
+viode_parking_lot_mid,"ours, one pair",64.4,35.6,1.4,81.7
+viode_parking_lot_mid,"ours, five images",70.4,29.6,2.4,74.2
+viode_parking_lot_high,Dynam-SLAM's test,21.9,78.1,0.2,94.2
+viode_parking_lot_high,"ours, one pair",62.3,37.7,2.0,78.3
+viode_parking_lot_high,"ours, five images",67.0,33.0,3.2,71.3
+viode_city_day_none,Dynam-SLAM's test,,,0.0,0.0
+viode_city_day_none,"ours, one pair",,,0.0,0.0
+viode_city_day_none,"ours, five images",,,1.4,0.0
+viode_city_day_low,Dynam-SLAM's test,1.2,98.8,0.0,13.7
+viode_city_day_low,"ours, one pair",20.7,79.3,0.1,62.7
+viode_city_day_low,"ours, five images",42.5,57.5,1.7,12.6
+viode_city_day_mid,Dynam-SLAM's test,6.4,93.6,0.1,70.9
+viode_city_day_mid,"ours, one pair",26.9,73.1,0.3,73.0
+viode_city_day_mid,"ours, five images",29.2,70.8,1.3,39.8
+viode_city_day_high,Dynam-SLAM's test,14.3,85.7,0.6,68.7
+viode_city_day_high,"ours, one pair",57.5,42.5,2.4,69.2
+viode_city_day_high,"ours, five images",58.2,41.8,9.8,35.5

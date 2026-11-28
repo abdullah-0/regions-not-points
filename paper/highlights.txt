@@ -1,0 +1,7 @@
+Highlights
+
+- Vehicles that fill the view defeat point-level checks: features refill on them
+- Region-level masks of moving objects from stereo depth and an IMU, no trained model
+- Ego-motion kept true by a floor and ceiling found once from gravity
+- On crowded flights the mask cuts ORB-SLAM3's error by 39–45%, every run
+- Masks help SLAM that admits moving points, not one that already weighs them

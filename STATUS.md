@@ -1,6 +1,6 @@
 # Paper One: Status
 
-_Updated: 2026-11-03_
+_Updated: 2026-11-08_
 
 ## What this is
 The simulation bench and experiment code for Paper One: position estimation for a UAV with no GNSS, with a stereo camera and an IMU, in scenes where objects move (D-12). The whole stack runs in one Docker container so the host stays untouched.
@@ -70,6 +70,11 @@ powerprofilesctl launch --profile performance -- scripts/session.sh run region_g
 powerprofilesctl launch --profile performance -- scripts/session.sh run point_gate.py
 # the ceiling: ORB-SLAM3 with the moving cars hidden by the true labels, about 65 minutes, under a performance hold
 powerprofilesctl launch --profile performance -- scripts/session.sh run oracle_gate.py
+# the final table M1 (F6-T3): per recording, 10 runs alone then 10 ours, 8 VIODE flights and EuRoC, about 6 hours.
+# First the container without the simulator (docker compose up --detach; xhost +local:). Idle sleep is blocked; closing the lid still suspends.
+setsid nohup systemd-inhibit --what=sleep:idle --mode=block --who='Paper One M1' --why='final table runs' \
+    powerprofilesctl launch --profile performance --reason 'M1 final table' -- \
+    bash results/final_table_m1/run_m1.sh "$PWD/results/final_table_m1/$(date +%F)_m1.log" >/dev/null 2>&1 </dev/null &
 # rebuild the status page (target, milestones, results, open problems), then open pages/status.html
 scripts/session.sh page status
 # rebuild the literature page (the papers, what each teaches us), then open pages/literature.html
@@ -94,6 +99,7 @@ _Full list in `.env.example`._
 - Notes: host networking, 8 GB memory cap with no swap, NVIDIA GPU passthrough.
 
 ## Current state
+- State on 2026-11-08. The method is frozen (D-56); its record is commit `e2ef176`, the repository's first, whose 27 frozen files match `results/method_freeze/2026-11-04/`. The paper draft is in `paper/main.tex`, title set (D-57). M1, the final table, is done in `results/final_table_m1/`: 2026-11-07 from 13:10 to 17:02 (`run_m1.sh`), and the three city flights 2026-11-08 from 11:09 to 12:48 (`run_m1_city.sh`, the same driver with its list cut to those three). Its numbers are in `docs/tasks/paper_draft_tasks.md` (M1 section), not yet in the draft. M1b and a column hiding every vehicle by the labels (`src/vehicle_gate.py`, D-62) ran 2026-11-08 from 15:22 to 20:24 in `results/final_table_m1b/` (`run_m1b.sh`, which first scores the masks with `region_score.py --motion own`); numbers in the spec's M1b section. Next is the draft rewrite. The bullets below are older states.
 - State on 2026-10-19. Our region gate (`src/ours/`) is built, scored without SLAM on all nine recordings, and run in front of ORB-SLAM3 on all eight VIODE flights with the true camera motion. With its own camera motion, the 5-picture test has run on all eight VIODE flights and EuRoC, 10 runs each (results below): gains where cars are many, no harm where they are few, harm on EuRoC (F-20). Work now follows D-29: (A) its own camera motion, frozen on 2026-10-17 after D-31 (floor and ceiling as the root of trust, probes in `results/probes/2026-10-17_floor_layer/`) and ported to `src/ours/layers.py` and `src/ours/own_motion.py`, then (B) region shapes. `src/ours/window_test.py` is version A (D-35); version B is kept in `results/probes/2026-10-15_16/code_before_each_fix/`. Scratch scripts and the two explainer pages' sources of 2026-10-16 to 17 are in `results/probes/2026-10-16_17_scratch/` (with a README). The handoff, the next steps, and the commands are at the top of F4-T3 in the workspace's `docs/tasks/motion_gate_tasks.md`. Failures in `failures/failures.toml`. Scratch scripts and the code before each fix in `results/probes/2026-10-15_16/`.
 - Working, all run live on 2026-10-11:
   - `scripts/build.sh` on the existing image, including a fresh clone of `px4_ros_com` at its pinned commit.

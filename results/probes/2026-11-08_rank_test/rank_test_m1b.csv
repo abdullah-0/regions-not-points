@@ -1,0 +1,17 @@
+recording,column,folder,alone_folder,mann_whitney_p_two_sided,share_of_pairs_column_lower
+viode_parking_lot_mid,vehicle_gate,vehicle_gate/2026-11-08_103627,baseline_viode/2026-11-08_102209,0.0002,1.00
+viode_parking_lot_mid,point_gate_true_motion,point_gate_true_motion/2026-11-08_104958,baseline_viode/2026-11-08_102209,0.2121,0.33
+viode_parking_lot_mid,region_gate_window_true_motion,region_gate_window_true_motion/2026-11-08_110426,baseline_viode/2026-11-08_102209,0.0002,1.00
+viode_parking_lot_mid,oracle_gate,oracle_gate/2026-11-08_111946,baseline_viode/2026-11-08_102209,0.0002,1.00
+viode_parking_lot_high,vehicle_gate,vehicle_gate/2026-11-08_114529,baseline_viode/2026-11-08_113305,0.0002,1.00
+viode_parking_lot_high,point_gate_true_motion,point_gate_true_motion/2026-11-08_115854,baseline_viode/2026-11-08_113305,0.2730,0.65
+viode_parking_lot_high,region_gate_window_true_motion,region_gate_window_true_motion/2026-11-08_121323,baseline_viode/2026-11-08_113305,0.0002,1.00
+viode_parking_lot_high,oracle_gate,oracle_gate/2026-11-08_122858,baseline_viode/2026-11-08_113305,0.0002,1.00
+viode_city_day_mid,vehicle_gate,vehicle_gate/2026-11-08_125626,baseline_viode/2026-11-08_124218,0.7907,0.54
+viode_city_day_mid,point_gate_true_motion,point_gate_true_motion/2026-11-08_131321,baseline_viode/2026-11-08_124218,0.5703,0.58
+viode_city_day_mid,region_gate_window_true_motion,region_gate_window_true_motion/2026-11-08_133338,baseline_viode/2026-11-08_124218,0.8498,0.47
+viode_city_day_mid,oracle_gate,oracle_gate/2026-11-08_135113,baseline_viode/2026-11-08_124218,0.9397,0.48
+viode_city_day_high,vehicle_gate,vehicle_gate/2026-11-08_142030,baseline_viode/2026-11-08_140629,0.0753,0.26
+viode_city_day_high,point_gate_true_motion,point_gate_true_motion/2026-11-08_143540,baseline_viode/2026-11-08_140629,0.0624,0.25
+viode_city_day_high,region_gate_window_true_motion,region_gate_window_true_motion/2026-11-08_145156,baseline_viode/2026-11-08_140629,0.4260,0.39
+viode_city_day_high,oracle_gate,oracle_gate/2026-11-08_150931,baseline_viode/2026-11-08_140629,0.0410,0.23

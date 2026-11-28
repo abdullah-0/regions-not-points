@@ -2,6 +2,9 @@ Paper One references, read by BibTeX. Each entry is checked against the paper it
 Checked 2026-11-02 against the first page of each PDF in literature/: title, authors, and the venue, year and DOI where
 that page shows them. Where it does not, the field comes from literature/papers.toml and a comment says so; those are
 confirmed on the publisher's page before submission. Volumes and pages are added then.
+Done 2026-11-18: the 17 entries that took a field from our notes were checked on Crossref (the publishers' DOI
+records), arXiv's own page, or the publisher's copy of the PDF; volume, issue, pages and DOI added; each comment says how.
+The same day, eight entries checked earlier but missing volume, pages or DOI were completed from Crossref.
 Pages of six conference papers added 2026-11-04 from Crossref, the publishers' records, each matching its PDF's
 page count (SamSLAM also its printed page numbers). STAG-VIO is cited as its arXiv preprint: arXiv records its
 acceptance to IROS 2026, and the proceedings have no pages yet.
@@ -10,18 +13,25 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Yin, Hesheng and Li, Shaomiao and Tao, Yu and Guo, Junlong and Huang, Bo},
   title   = {{Dynam-SLAM}: An Accurate, Robust Stereo Visual-Inertial {SLAM} Method in Dynamic Environments},
   journal = {IEEE Transactions on Robotics},
+  volume  = {39},
+  number  = {1},
+  pages   = {289--308},
   year    = {2023},
   doi     = {10.1109/TRO.2022.3199087}
 }
-% Year from papers.toml: the PDF is the early-access version.
+% Year first from papers.toml (the PDF is the early-access version). Confirmed 2026-11-18 on Crossref: volume, issue, pages, year.
 
 @article{song2024dynavinspp,
   author  = {Song, Seungwon and Lim, Hyungtae and Lee, Alex Junho and Myung, Hyun},
   title   = {{DynaVINS++}: Robust Visual-Inertial State Estimator in Dynamic Environments by Adaptive Truncated Least Squares and Stable State Recovery},
   journal = {IEEE Robotics and Automation Letters},
+  volume  = {9},
+  number  = {10},
+  pages   = {9127--9134},
   year    = {2024},
   doi     = {10.1109/LRA.2024.3455905}
 }
+% Completed 2026-11-18 on Crossref: volume, issue, pages.
 
 @misc{zhou2026stagvio,
   author       = {Zhou, Rui and Liu, Jingbin and Xie, Junbin and Zhang, Jianyu and Hu, Yingze and Zhao, Jiele},
@@ -29,15 +39,19 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   howpublished = {arXiv:2411.19289. Accepted to the IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
   year         = {2026}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on arXiv's page for 2411.19289: authors, v4 of 2026-08-17, journal reference IROS 2026. Not on Crossref yet, so cited as the preprint.
 
 @article{campos2021orbslam3,
   author  = {Campos, Carlos and Elvira, Richard and G{\'o}mez Rodr{\'i}guez, Juan J. and Montiel, Jos{\'e} M. M. and Tard{\'o}s, Juan D.},
-  title   = {{ORB-SLAM3}: An Accurate Open-Source Library for Visual, Visual-Inertial and Multi-Map {SLAM}},
+  title   = {{ORB-SLAM3}: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multimap {SLAM}},
   journal = {IEEE Transactions on Robotics},
+  volume  = {37},
+  number  = {6},
+  pages   = {1874--1890},
   year    = {2021},
   doi     = {10.1109/TRO.2021.3075644}
 }
+% Completed 2026-11-18 on Crossref: volume, issue, pages; the title takes the published version's wording ("Visual-Inertial, and Multimap"); our PDF is arXiv 2007.11898v2.
 
 @misc{long2023rgbdi,
   author       = {Long, Ran and Rauch, Christian and Zhang, Tianwei and Ivan, Vladimir and Lam, Tin Lun and Vijayakumar, Sethu},
@@ -50,8 +64,13 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Minoda, Koji and Schilling, Fabian and W{\"u}est, Valentin and Floreano, Dario and Yairi, Takehisa},
   title   = {{VIODE}: A Simulated Dataset to Address the Challenges of Visual-Inertial Odometry in Dynamic Environments},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2021}
+  volume  = {6},
+  number  = {2},
+  pages   = {1343--1350},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3058073}
 }
+% Completed 2026-11-18 on Crossref: volume, issue, pages, DOI.
 
 @article{hu2026vinsmah,
   author  = {Hu, Yuquan and Gardi, Alessandro},
@@ -59,43 +78,54 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   journal = {IEEE Robotics and Automation Letters},
   volume  = {11},
   number  = {3},
-  year    = {2026}
+  pages   = {3614--3621},
+  year    = {2026},
+  doi     = {10.1109/LRA.2026.3656724}
 }
+% Completed 2026-11-18 on Crossref: pages, DOI.
 
 @inproceedings{scona2018staticfusion,
   author    = {Scona, Raluca and Jaimez, Mariano and Petillot, Yvan R. and Fallon, Maurice and Cremers, Daniel},
   title     = {{StaticFusion}: Background Reconstruction for Dense {RGB-D} {SLAM} in Dynamic Environments},
   booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
   year      = {2018},
-  pages     = {3849--3856}
+  pages     = {3849--3856},
+  doi       = {10.1109/ICRA.2018.8460681}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: venue, year, pages, DOI.
 
 @article{murartal2017orbslam2,
   author  = {Mur-Artal, Ra{\'u}l and Tard{\'o}s, Juan D.},
-  title   = {{ORB-SLAM2}: An Open-Source {SLAM} System for Monocular, Stereo and {RGB-D} Cameras},
+  title   = {{ORB-SLAM2}: An Open-Source {SLAM} System for Monocular, Stereo, and {RGB-D} Cameras},
   journal = {IEEE Transactions on Robotics},
+  volume  = {33},
+  number  = {5},
+  pages   = {1255--1262},
   year    = {2017},
   doi     = {10.1109/TRO.2017.2705103}
 }
+% Completed 2026-11-18 on Crossref: volume, issue, pages; the title takes the published version's comma after "Stereo"; our PDF is arXiv 1610.06475v2.
 
 @article{li2021robust,
   author  = {Li, Gang and Liao, Xiang and Huang, Huilan and Song, Shaojian and Liu, Bin and Zeng, Yawen},
   title   = {Robust Stereo Visual {SLAM} for Dynamic Environments With Moving Object},
   journal = {IEEE Access},
   volume  = {9},
+  pages   = {32310--32320},
   year    = {2021},
   doi     = {10.1109/ACCESS.2021.3059866}
 }
+% Completed 2026-11-18 on Crossref: pages.
 
 @inproceedings{lenz2011sparse,
   author    = {Lenz, Philip and Ziegler, Julius and Geiger, Andreas and Roser, Martin},
   title     = {Sparse Scene Flow Segmentation for Moving Object Detection in Urban Environments},
   booktitle = {IEEE Intelligent Vehicles Symposium (IV)},
   year      = {2011},
-  pages     = {926--932}
+  pages     = {926--932},
+  doi       = {10.1109/IVS.2011.5940558}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: venue, year, pages, DOI.
 
 @misc{chatterjee2026kys,
   author       = {Chatterjee, Preeti and Lu, Jin and Sun, Jin and Bhandarkar, Suchendra M.},
@@ -108,51 +138,69 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Geiger, Andreas and Lenz, Philip and Stiller, Christoph and Urtasun, Raquel},
   title   = {Vision meets Robotics: The {KITTI} Dataset},
   journal = {The International Journal of Robotics Research},
-  year    = {2013}
+  volume  = {32},
+  number  = {11},
+  pages   = {1231--1237},
+  year    = {2013},
+  doi     = {10.1177/0278364913491297}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, year, DOI.
 
 @inproceedings{jaimez2017fast,
   author    = {Jaimez, Mariano and Kerl, Christian and Gonzalez-Jimenez, Javier and Cremers, Daniel},
   title     = {Fast Odometry and Scene Flow from {RGB-D} Cameras based on Geometric Clustering},
   booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
   year      = {2017},
-  pages     = {3992--3999}
+  pages     = {3992--3999},
+  doi       = {10.1109/ICRA.2017.7989459}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: venue, year, pages, DOI.
 
 @inproceedings{zhang2020flowfusion,
   author    = {Zhang, Tianwei and Zhang, Huayan and Li, Yang and Nakamura, Yoshihiko and Zhang, Lei},
   title     = {{FlowFusion}: Dynamic Dense {RGB-D} {SLAM} Based on Optical Flow},
   booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
   year      = {2020},
-  pages     = {7322--7328}
+  pages     = {7322--7328},
+  doi       = {10.1109/ICRA40945.2020.9197349}
 }
-% Venue from papers.toml; the PDF is arXiv 2003.05102.
+% Venue first from papers.toml; the PDF is arXiv 2003.05102. Confirmed 2026-11-18 on Crossref: venue, year, pages, DOI.
 
 @article{song2022dynavins,
   author  = {Song, Seungwon and Lim, Hyungtae and Lee, Alex Junho and Myung, Hyun},
   title   = {{DynaVINS}: A Visual-Inertial {SLAM} for Dynamic Environments},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2022}
+  volume  = {7},
+  number  = {4},
+  pages   = {11523--11530},
+  year    = {2022},
+  doi     = {10.1109/LRA.2022.3203231}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, year, DOI.
 
 @article{bescos2018dynaslam,
   author  = {Bescos, Berta and F{\'a}cil, Jos{\'e} M. and Civera, Javier and Neira, Jos{\'e}},
-  title   = {{DynaSLAM}: Tracking, Mapping and Inpainting in Dynamic Scenes},
+  title   = {{DynaSLAM}: Tracking, Mapping, and Inpainting in Dynamic Scenes},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2018}
+  volume  = {3},
+  number  = {4},
+  pages   = {4076--4083},
+  year    = {2018},
+  doi     = {10.1109/LRA.2018.2860039}
 }
-% Venue and year from papers.toml; the PDF is arXiv 1806.05620.
+% Venue and year first from papers.toml; the PDF is arXiv 1806.05620. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, year, DOI; the title takes the published version's comma after "Mapping".
 
 @article{chen2017moving,
   author  = {Chen, Long and Fan, Lei and Xie, Guodong and Huang, Kai and N{\"u}chter, Andreas},
   title   = {Moving-Object Detection From Consecutive Stereo Pairs Using Slanted Plane Smoothing},
   journal = {IEEE Transactions on Intelligent Transportation Systems},
-  year    = {2017}
+  volume  = {18},
+  number  = {11},
+  pages   = {3093--3102},
+  year    = {2017},
+  doi     = {10.1109/TITS.2017.2680538}
 }
-% Year from papers.toml.
+% Year first from papers.toml. Confirmed 2026-11-18 on Crossref: volume, issue, pages, year, DOI.
 
 @article{wen2024cdslam,
   author  = {Wen, Shuhuan and Tao, Sheng and Liu, Xin and Babiarz, Artur and Yu, F. Richard},
@@ -160,8 +208,10 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   journal = {IEEE Transactions on Instrumentation and Measurement},
   volume  = {73},
   pages   = {2517808},
-  year    = {2024}
+  year    = {2024},
+  doi     = {10.1109/TIM.2024.3396858}
 }
+% Completed 2026-11-18 on Crossref: DOI. The pages field is the article number printed on the PDF; Crossref's "1-8" is the article's own page range.
 
 @misc{qin2019vinsfusion,
   author       = {Qin, Tong and Pan, Jie and Cao, Shaozu and Shen, Shaojie},
@@ -184,9 +234,10 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   title     = {{RP-VIO}: Robust Plane-based Visual-Inertial Odometry for Dynamic Environments},
   booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
   year      = {2021},
-  pages     = {9198--9205}
+  pages     = {9198--9205},
+  doi       = {10.1109/IROS51168.2021.9636522}
 }
-% Venue and year from papers.toml.
+% Venue and year first from papers.toml. Confirmed 2026-11-18 on Crossref: venue, year, pages, DOI.
 
 @misc{huang2017redbee,
   author       = {Huang, Chong and Chen, Peng and Yang, Xin and Cheng, Kwang-Ting},
@@ -199,16 +250,25 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Li, Jinyu and Pan, Xiaokun and Huang, Gan and Zhang, Ziyang and Wang, Nan and Bao, Hujun and Zhang, Guofeng},
   title   = {{RD-VIO}: Robust Visual-Inertial Odometry for Mobile Augmented Reality in Dynamic Environments},
   journal = {IEEE Transactions on Visualization and Computer Graphics},
-  year    = {2024}
+  volume  = {30},
+  number  = {10},
+  pages   = {6941--6955},
+  year    = {2024},
+  doi     = {10.1109/TVCG.2024.3353263}
 }
-% Venue from papers.toml; the PDF is arXiv 2310.15072.
+% Venue first from papers.toml; the PDF is arXiv 2310.15072. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, year, DOI.
 
 @article{long2022rgbd,
   author  = {Long, Ran and Rauch, Christian and Zhang, Tianwei and Ivan, Vladimir and Lam, Tin Lun and Vijayakumar, Sethu},
   title   = {{RGB-D} {SLAM} in Indoor Planar Environments with Multiple Large Dynamic Objects},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2022}
+  volume  = {7},
+  number  = {3},
+  pages   = {8209--8216},
+  year    = {2022},
+  doi     = {10.1109/LRA.2022.3186091}
 }
+% Completed 2026-11-18 on Crossref: volume, issue, pages, DOI.
 
 @misc{roy2026jetson,
   author       = {Roy, Rajat and Yadav, Aditya Arun Kumar and Jain, Hardik},
@@ -221,17 +281,25 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Wang, Chenjie and Luo, Bin and Zhang, Yun and Zhao, Qing and Yin, Lu and Wang, Wei and Su, Xin and Wang, Yajun and Li, Chengyuan},
   title   = {{DymSLAM}: {4D} Dynamic Scene Reconstruction Based on Geometrical Motion Segmentation},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2020}
+  volume  = {6},
+  number  = {2},
+  pages   = {550--557},
+  year    = {2021},
+  doi     = {10.1109/LRA.2020.3045647}
 }
-% Venue and year from papers.toml; the PDF is arXiv 2003.04569.
+% Venue and year first from papers.toml; the PDF is arXiv 2003.04569. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, DOI; the year was 2020 (our notes) and is 2021, the issue's (April 2021). The key keeps 2020.
 
 @article{dai2020rgbd,
   author  = {Dai, Weichen and Zhang, Yu and Li, Ping and Fang, Zheng and Scherer, Sebastian},
   title   = {{RGB-D} {SLAM} in Dynamic Environments Using Point Correlations},
   journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  year    = {2020}
+  volume  = {44},
+  number  = {1},
+  pages   = {373--389},
+  year    = {2022},
+  doi     = {10.1109/TPAMI.2020.3010942}
 }
-% Venue from papers.toml ("per its listing"); the PDF, arXiv 1811.03217, says only "accepted by IEEE".
+% Venue first from papers.toml ("per its listing"); the PDF, arXiv 1811.03217, says only "accepted by IEEE". Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, DOI; the year was 2020 (our notes) and is 2022, the issue's (January 2022). The key keeps 2020.
 
 @misc{bougouffa2024ceiling,
   author       = {Bougouffa, Abdelhak and Seignez, Emmanuel and Bouaziz, Samir and Gardes, Florian},
@@ -244,6 +312,83 @@ acceptance to IROS 2026, and the proceedings have no pages yet.
   author  = {Bescos, Berta and Campos, Carlos and Tard{\'o}s, Juan D. and Neira, Jos{\'e}},
   title   = {{DynaSLAM II}: Tightly-Coupled Multi-Object Tracking and {SLAM}},
   journal = {IEEE Robotics and Automation Letters},
-  year    = {2021}
+  volume  = {6},
+  number  = {3},
+  pages   = {5191--5198},
+  year    = {2021},
+  doi     = {10.1109/LRA.2021.3068640}
 }
-% Venue and year from papers.toml's lead entry; the PDF is arXiv 2010.07820, read only in Tables I and II.
+% Venue and year first from papers.toml's lead entry; the PDF is arXiv 2010.07820, read only in Tables I and II. Confirmed 2026-11-18 on Crossref: journal, volume, issue, pages, year, DOI.
+
+@article{hirschmuller2008sgm,
+  author  = {Hirschm{\"u}ller, Heiko},
+  title   = {Stereo Processing by Semiglobal Matching and Mutual Information},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {30},
+  number  = {2},
+  pages   = {328--341},
+  year    = {2008},
+  doi     = {10.1109/TPAMI.2007.1166}
+}
+% Added 2026-11-08: title and author from the PDF's first page; volume, issue, pages and year from Crossref, matching the PDF's 14 pages.
+
+@inproceedings{lucas1981iterative,
+  author    = {Lucas, Bruce D. and Kanade, Takeo},
+  title     = {An Iterative Image Registration Technique with an Application to Stereo Vision},
+  booktitle = {Proceedings of the 7th International Joint Conference on Artificial Intelligence (IJCAI)},
+  volume    = {2},
+  pages     = {674--679},
+  year      = {1981}
+}
+% Added 2026-11-08: title and authors from the PDF's first page; venue and pages first from our notes. Confirmed 2026-11-18: our PDF is byte for byte the copy in IJCAI's own proceedings (ijcai.org, 1981 volume 2, paper 17), with pages 674 to 679 printed on it. No DOI exists.
+
+@techreport{bouguet2000pyramidal,
+  author      = {Bouguet, Jean-Yves},
+  title       = {Pyramidal Implementation of the {Lucas} {Kanade} Feature Tracker: Description of the Algorithm},
+  institution = {Intel Corporation, Microprocessor Research Labs},
+  year        = {2000}
+}
+% Added 2026-11-08: title, author and institution from the PDF's first page; year first from our notes. Checked 2026-11-18: no publisher record or DOI exists for this report; the PDF itself was made 2000-06-02 (its creation date), which agrees with 2000.
+
+@article{forster2017preintegration,
+  author  = {Forster, Christian and Carlone, Luca and Dellaert, Frank and Scaramuzza, Davide},
+  title   = {On-Manifold Preintegration for Real-Time Visual-Inertial Odometry},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {33},
+  number  = {1},
+  pages   = {1--21},
+  year    = {2017},
+  doi     = {10.1109/TRO.2016.2597321}
+}
+% Added 2026-11-08: title, authors, journal and DOI from the PDF's first page; volume, issue, pages and year from Crossref, matching the PDF's 21 pages.
+
+@misc{grupp2017evo,
+  author       = {Grupp, Michael},
+  title        = {evo: Python package for the evaluation of odometry and {SLAM}},
+  howpublished = {\texttt{github.com/MichaelGrupp/evo}},
+  note         = {Version 1.37.1},
+  year         = {2017}
+}
+% Added 2026-11-08: cited by its repository (software, no paper); the version is the one installed in the bench container.
+
+@inproceedings{rublee2011orb,
+  author    = {Rublee, Ethan and Rabaud, Vincent and Konolige, Kurt and Bradski, Gary},
+  title     = {{ORB}: An Efficient Alternative to {SIFT} or {SURF}},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
+  pages     = {2564--2571},
+  year      = {2011},
+  doi       = {10.1109/ICCV.2011.6126544}
+}
+% Added 2026-11-08: title and authors from the PDF's first page; venue, pages, year and DOI from Crossref, matching the PDF's 8 pages.
+
+@article{burri2016euroc,
+  author  = {Burri, Michael and Nikolic, Janosch and Gohl, Pascal and Schneider, Thomas and Rehder, Joern and Omari, Sammy and Achtelik, Markus W. and Siegwart, Roland},
+  title   = {The {EuRoC} Micro Aerial Vehicle Datasets},
+  journal = {The International Journal of Robotics Research},
+  volume  = {35},
+  number  = {10},
+  pages   = {1157--1163},
+  year    = {2016},
+  doi     = {10.1177/0278364915620033}
+}
+% Added 2026-11-08: every field from the PDF's first page, matching Crossref.

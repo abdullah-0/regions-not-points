@@ -342,3 +342,7 @@ scripts/session.sh paper     # writes paper/build/main.pdf
 The first build creates the image if it is missing (about 150 MB to download). Each build runs `latexmk` in a fresh container with no network. The options live in `paper/.latexmkrc`, so the command and the editor build the same way. `paper/` is mounted at its own host path, so error lines and SyncTeX (click in the PDF to jump to the source) point to the real files.
 
 In VS Code, the LaTeX Workshop extension builds on each save of a `.tex` file through the same command and shows the PDF in a tab. Its settings are in the workspace's `.vscode/settings.json`, outside this repo. References go in `paper/references.bib`; check each entry against the paper itself before citing it.
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`, D-63). VIODE, EuRoC and KITTI keep their own licences and are not in this repository.
